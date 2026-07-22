@@ -1,0 +1,39 @@
+### Test de création d'une école avec utilisateur Admin automatique
+POST https://192.168.43.139:7155/api/Site
+Content-Type: application/json
+
+{
+  "nom": "École Test Admin",
+  "slogan": "Excellence et Innovation",
+  "type": "Privée",
+  "capaciteEleve": 500, 
+  "description": "École de test pour vérifier la création automatique d'utilisateur Admin",
+  "téléphone": "+243123456789",
+  "emailContact": "contact@sitetest.cd",
+  "siteWeb": "https://sitetest.cd",
+  "province": "Kinshasa",
+  "ville": "Kinshasa",
+  "commune": "Gombe",
+  "quartier": "Centre-ville",
+  "avenue": "Avenue du Commerce",
+  "numero": "123"
+}
+
+### Test d'authentification avec l'utilisateur Admin créé automatiquement
+# Utilisez les informations retournées par la création d'école
+POST https://192.168.43.139:7155/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "email0uTelephone": "admin[ID_SITE]akademia.cd",
+  "motDePasse": "Admin"
+}
+
+### Test d'authentification avec le téléphone de l'utilisateur Admin
+POST https://192.168.43.139:7155/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "email0uTelephone": "+243999999999",
+  "motDePasse": "Admin"
+}

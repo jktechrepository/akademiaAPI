@@ -1,0 +1,71 @@
+// ========================================
+// PATCH POUR MIGRATION MARIADB
+// Modifier la ligne 190-194 de Program.cs
+// ========================================
+
+// ❌ AVANT (MySQL) - Ligne 190-194
+builder.Services.AddDbContext<akademiaDbContext>(options =>
+    options.UseMySql(
+        builder.Configuration.GetConnectionString("AkademiaConnection"),
+        new MySqlServerVersion(new Version(8, 0, 21))
+    ));
+
+// ✅ APRÈS (MariaDB) - À REMPLACER
+builder.Services.AddDbContext<akademiaDbContext>(options =>
+    options.UseMySql(
+        builder.Configuration.GetConnectionString("AkademiaConnection"),
+        new MariaDbServerVersion(new Version(10, 11, 0))  // Changez selon votre version
+    ));
+
+// ========================================
+// VERSIONS MARIADB COURANTES
+// ========================================
+// MariaDB 10.6 LTS  → new Version(10, 6, 0)
+// MariaDB 10.11 LTS → new Version(10, 11, 0)
+// MariaDB 11.0      → new Version(11, 0, 0)
+// MariaDB 11.1      → new Version(11, 1, 0)
+
+// ========================================
+// COMMENT TROUVER VOTRE VERSION MARIADB
+// ========================================
+// Méthode 1: En ligne de commande
+// mysql -V
+// ou
+// mysql --version
+
+// Méthode 2: Dans mysql
+// mysql> SELECT VERSION();
+// Résultat: 10.11.2-MariaDB
+// → Utilisez: new Version(10, 11, 2)
+
+// ========================================
+// HEALTH CHECK (Optionnel) - Ligne 196-206
+// ========================================
+
+// ❌ AVANT (nommé "database")
+builder.Services.AddHealthChecks()
+    .AddMySql(
+        connectionString: builder.Configuration.GetConnectionString("AkademiaConnection")!,
+        name: "database",
+        failureStatus: Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy,
+        tags: new[] { "db", "mysql" })
+
+// ✅ APRÈS (renommer en "mariadb" - optionnel mais recommandé)
+builder.Services.AddHealthChecks()
+    .AddMySql(
+        connectionString: builder.Configuration.GetConnectionString("AkademiaConnection")!,
+        name: "mariadb",  // ← Changement optionnel
+        failureStatus: Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy,
+        tags: new[] { "db", "mariadb" })  // ← Changement optionnel
+
+// ========================================
+// INSTRUCTIONS D'APPLICATION
+// ========================================
+// 1. Ouvrir Program.cs
+// 2. Aller à la ligne 190-194
+// 3. Remplacer MySqlServerVersion par MariaDbServerVersion
+// 4. Mettre à jour la version (ex: 10, 11, 0)
+// 5. Sauvegarder
+// 6. Compiler: dotnet build
+// 7. Tester: dotnet run
+

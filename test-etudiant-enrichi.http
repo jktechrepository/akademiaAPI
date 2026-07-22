@@ -1,0 +1,430 @@
+### ============================================
+### 👨‍🎓 Tests : Étudiant avec Informations de Compte
+### ============================================
+
+@baseUrl = http://localhost:5004
+@token = YOUR_TOKEN_HERE
+
+### ============================================
+### 1. RÉCUPÉRER UN ÉTUDIANT PAR ID (NOUVELLE VERSION ENRICHIE) ✨
+### ============================================
+
+### 1.1 Récupérer un étudiant avec ses informations de compte
+GET {{baseUrl}}/api/Etudiant/1
+Authorization: Bearer {{token}}
+
+### Réponse attendue (NOUVELLE STRUCTURE):
+### {
+###   "etudiant": {
+###     "idEtudiant": 1,
+###     "matricule": "ISTKJ25GMK",
+###     "nom": "Kalambayi",
+###     "postnom": "Mbuyi",
+###     "prenom": "Jonathan",
+###     "emailEtudiant": "jonathan.kalambayi@example.com",
+###     "telephoneEtudiant": "+243811223344",
+###     "statut": true,
+###     "dateCreation": "2025-10-13T...",
+###     ...
+###   },
+###   "compteUtilisateur": {
+###     "IdUtilisateur": 15,
+###     "Email": "jonathan.kalambayi@example.com",
+###     "DefaultUsername": "ISTKJ25GMK123",
+###     "Telephone": "+243811223344",
+###     "NomComplet": "Jonathan Kalambayi Mbuyi",
+###     "Role": "Etudiant"
+###   }
+### }
+
+### ============================================
+### 2. RÉCUPÉRER TOUS LES ÉTUDIANTS (VERSION CLASSIQUE)
+### ============================================
+
+GET {{baseUrl}}/api/Etudiant
+Authorization: Bearer {{token}}
+
+### Réponse: Liste des étudiants SANS informations de compte (comportement existant)
+
+### ============================================
+### 3. RÉCUPÉRER TOUS LES ÉTUDIANTS AVEC COMPTES (NOUVELLE VERSION) ✨
+### ============================================
+
+GET {{baseUrl}}/api/Etudiant/with-accounts
+Authorization: Bearer {{token}}
+
+### Réponse attendue (NOUVELLE STRUCTURE):
+### [
+###   {
+###     "etudiant": {
+###       "idEtudiant": 1,
+###       "matricule": "ISTKJ25GMK",
+###       "nom": "Kalambayi",
+###       "prenom": "Jonathan",
+###       "emailEtudiant": "jonathan.kalambayi@example.com",
+###       ...
+###     },
+###     "compteUtilisateur": {
+###       "IdUtilisateur": 15,
+###       "Email": "jonathan.kalambayi@example.com",
+###       "DefaultUsername": "ISTKJ25GMK123",
+###       "Telephone": "+243811223344",
+###       "NomComplet": "Jonathan Kalambayi Mbuyi",
+###       "Role": "Etudiant"
+###     }
+###   },
+###   {
+###     "etudiant": {
+###       "idEtudiant": 2,
+###       "matricule": "UNIKIN-2024-042",
+###       "nom": "Lumingu",
+###       "prenom": "Marie",
+###       "emailEtudiant": "marie.lumingu@example.com",
+###       ...
+###     },
+###     "compteUtilisateur": {
+###       "IdUtilisateur": 16,
+###       "Email": "marie.lumingu@example.com",
+###       "DefaultUsername": "UNIKIN2024042123",
+###       "Telephone": "+243811223345",
+###       "NomComplet": "Marie Lumingu Kabila",
+###       "Role": "Etudiant"
+###     }
+###   }
+### ]
+
+### ============================================
+### 4. RÉCUPÉRER ÉTUDIANTS PAR UNIVERSITÉ (VERSION CLASSIQUE)
+### ============================================
+
+GET {{baseUrl}}/api/Etudiant/universite/1
+Authorization: Bearer {{token}}
+
+### Réponse: Liste des étudiants de l'université 1 SANS informations de compte
+
+### ============================================
+### 5. RÉCUPÉRER ÉTUDIANTS PAR UNIVERSITÉ AVEC COMPTES (NOUVELLE VERSION) ✨
+### ============================================
+
+GET {{baseUrl}}/api/Etudiant/universite/1/with-accounts
+Authorization: Bearer {{token}}
+
+### Réponse attendue (NOUVELLE STRUCTURE):
+### [
+###   {
+###     "etudiant": {
+###       "idEtudiant": 1,
+###       "matricule": "ISTKJ25GMK",
+###       "nom": "Kalambayi",
+###       "prenom": "Jonathan",
+###       "emailEtudiant": "jonathan.kalambayi@example.com",
+###       ...
+###     },
+###     "compteUtilisateur": {
+###       "IdUtilisateur": 15,
+###       "Email": "jonathan.kalambayi@example.com",
+###       "DefaultUsername": "ISTKJ25GMK123",
+###       "Telephone": "+243811223344",
+###       "NomComplet": "Jonathan Kalambayi Mbuyi",
+###       "Role": "Etudiant"
+###     }
+###   }
+### ]
+
+### ============================================
+### 6. RÉCUPÉRER ÉTUDIANTS PAR PROMOTION (VERSION CLASSIQUE)
+### ============================================
+
+GET {{baseUrl}}/api/Etudiant/Promotion/1
+Authorization: Bearer {{token}}
+
+### Réponse: Liste des étudiants de la promotion 1 SANS informations de compte
+
+### ============================================
+### 7. RÉCUPÉRER ÉTUDIANTS PAR PROMOTION AVEC COMPTES (NOUVELLE VERSION) ✨
+### ============================================
+
+GET {{baseUrl}}/api/Etudiant/Promotion/1/with-accounts
+Authorization: Bearer {{token}}
+
+### Réponse attendue (NOUVELLE STRUCTURE):
+### [
+###   {
+###     "etudiant": {
+###       "idEtudiant": 1,
+###       "matricule": "ISTKJ25GMK",
+###       "nom": "Kalambayi",
+###       "prenom": "Jonathan",
+###       "idPromotion": 1,
+###       ...
+###     },
+###     "compteUtilisateur": {
+###       "IdUtilisateur": 15,
+###       "Email": "jonathan.kalambayi@example.com",
+###       "DefaultUsername": "ISTKJ25GMK123",
+###       "Telephone": "+243811223344",
+###       "NomComplet": "Jonathan Kalambayi Mbuyi",
+###       "Role": "Etudiant"
+###     }
+###   }
+### ]
+
+### ============================================
+### 8. RÉCUPÉRER ÉTUDIANTS PAR SITE (VERSION CLASSIQUE)
+### ============================================
+
+GET {{baseUrl}}/api/Etudiant/site/1
+Authorization: Bearer {{token}}
+
+### Réponse: Liste des étudiants du site 1 SANS informations de compte
+
+### ============================================
+### 9. RÉCUPÉRER ÉTUDIANTS PAR SITE AVEC COMPTES (NOUVELLE VERSION) ✨
+### ============================================
+
+GET {{baseUrl}}/api/Etudiant/site/1/with-accounts
+Authorization: Bearer {{token}}
+
+### Réponse attendue (NOUVELLE STRUCTURE):
+### [
+###   {
+###     "etudiant": {
+###       "idEtudiant": 1,
+###       "matricule": "ISTKJ25GMK",
+###       "nom": "Kalambayi",
+###       "prenom": "Jonathan",
+###       ...
+###     },
+###     "compteUtilisateur": {
+###       "IdUtilisateur": 15,
+###       "Email": "jonathan.kalambayi@example.com",
+###       "DefaultUsername": "ISTKJ25GMK123",
+###       "Telephone": "+243811223344",
+###       "NomComplet": "Jonathan Kalambayi Mbuyi",
+###       "Role": "Etudiant"
+###     }
+###   }
+### ]
+
+### ============================================
+### 10. TESTER LE CAS D'UN ÉTUDIANT SANS COMPTE UTILISATEUR
+### ============================================
+
+### 10.1 Récupérer un étudiant sans email (donc sans compte utilisateur)
+GET {{baseUrl}}/api/Etudiant/2
+Authorization: Bearer {{token}}
+
+### Réponse attendue:
+### {
+###   "etudiant": {
+###     "idEtudiant": 2,
+###     "matricule": "MANUAL-2025-001",
+###     "nom": "Test",
+###     "postnom": "Sans",
+###     "prenom": "Compte",
+###     "emailEtudiant": null,
+###     "telephoneEtudiant": null,
+###     ...
+###   },
+###   "compteUtilisateur": null  // ✅ Pas de compte utilisateur associé
+### }
+
+### ============================================
+### 11. COMPARAISON AVANT/APRÈS
+### ============================================
+
+### AVANT (Ancien comportement):
+### GET /api/Etudiant/1
+### Réponse:
+### {
+###   "idEtudiant": 1,
+###   "matricule": "ISTKJ25GMK",
+###   "nom": "Kalambayi",
+###   "prenom": "Jonathan",
+###   ...
+### }
+
+### APRÈS (Nouveau comportement enrichi):
+### GET /api/Etudiant/1
+### Réponse:
+### {
+###   "etudiant": {
+###     "idEtudiant": 1,
+###     "matricule": "ISTKJ25GMK",
+###     "nom": "Kalambayi",
+###     "prenom": "Jonathan",
+###     ...
+###   },
+###   "compteUtilisateur": {
+###     "IdUtilisateur": 15,
+###     "Email": "jonathan.kalambayi@example.com",
+###     "DefaultUsername": "ISTKJ25GMK123",
+###     "Telephone": "+243811223344",
+###     "NomComplet": "Jonathan Kalambayi Mbuyi",
+###     "Role": "Etudiant"
+###   }
+### }
+
+### ============================================
+### 12. NOUVELLES INFORMATIONS DISPONIBLES
+### ============================================
+
+### Objet `etudiant`
+### Toutes les propriétés existantes de l'entité `Etudiant` :
+### - `idEtudiant`
+### - `matricule`
+### - `nom`, `postnom`, `prenom`
+### - `emailEtudiant`, `telephoneEtudiant`
+### - `statut`, `dateCreation`
+### - `promotion` (relation)
+
+### Objet `compteUtilisateur` ✨ **NOUVEAU**
+### Informations du compte utilisateur associé :
+
+### | Propriété | Type | Description |
+### |-----------|------|-------------|
+### | `IdUtilisateur` | `int` | ID du compte utilisateur |
+### | `Email` | `string` | Email de connexion |
+### | `DefaultUsername` | `string` | Nom d'utilisateur par défaut |
+### | `Telephone` | `string` | Téléphone de connexion |
+### | `NomComplet` | `string` | Nom complet formaté (Prénom Nom Postnom) |
+### | `Role` | `string` | Rôle utilisateur ("Etudiant") |
+
+### ============================================
+### 13. ENDPOINTS DISPONIBLES
+### ============================================
+
+### | Endpoint | Description | Réponse |
+### |----------|-------------|---------|
+### | `GET /api/Etudiant/{id}` | **Enrichi** ✨ | Étudiant + Compte |
+### | `GET /api/Etudiant` | Classique | Liste étudiants seulement |
+### | `GET /api/Etudiant/with-accounts` | **Nouveau** ✨ | Tous avec comptes |
+### | `GET /api/Etudiant/universite/{id}` | Classique | Par université seulement |
+### | `GET /api/Etudiant/universite/{id}/with-accounts` | **Nouveau** ✨ | Par université avec comptes |
+### | `GET /api/Etudiant/Promotion/{id}` | Classique | Par promotion seulement |
+### | `GET /api/Etudiant/Promotion/{id}/with-accounts` | **Nouveau** ✨ | Par promotion avec comptes |
+### | `GET /api/Etudiant/site/{id}` | Classique | Par site seulement |
+### | `GET /api/Etudiant/site/{id}/with-accounts` | **Nouveau** ✨ | Par site avec comptes |
+
+### ============================================
+### 14. AVANTAGES
+### ============================================
+
+### ✅ AVANTAGES:
+### 1. Informations complètes en une seule requête
+### 2. Cohérence avec les endpoints d'enseignants
+### 3. Facilite l'affichage dans l'interface utilisateur
+### 4. Évite les requêtes multiples côté client
+
+### 📊 NOUVELLES INFORMATIONS DISPONIBLES:
+### - IdUtilisateur: ID du compte utilisateur
+### - Email: Email de connexion
+### - DefaultUsername: Nom d'utilisateur par défaut
+### - Telephone: Téléphone de connexion
+### - NomComplet: Nom complet formaté
+### - Role: Rôle utilisateur ("Etudiant")
+
+### ============================================
+### 15. LOGIQUE DE RECHERCHE
+### ============================================
+
+### Le système recherche le compte utilisateur associé en utilisant deux critères :
+
+### ### Critère 1: Email Identique
+### ```csharp
+### u.Email == etudiant.EmailEtudiant
+### ```
+
+### ### Critère 2: Matricule dans DefaultUsername
+### ```csharp
+### u.DefaultUsername.Contains(etudiant.Matricule.ToLower())
+### ```
+
+### ### Priorité
+### Si plusieurs comptes correspondent, le système prend le **plus récent** (`OrderByDescending(u => u.DateCreation)`).
+
+### ============================================
+### 16. EXEMPLES D'UTILISATION
+### ============================================
+
+### ### JavaScript (Avant)
+### ```javascript
+### // 2 requêtes nécessaires
+### const etudiant = await fetch('/api/Etudiant/1').then(r => r.json());
+### const utilisateur = await fetch('/api/Utilisateur/by-email/' + etudiant.emailEtudiant).then(r => r.json());
+### ```
+
+### ### JavaScript (Maintenant)
+### ```javascript
+### // 1 requête suffit !
+### const data = await fetch('/api/Etudiant/1').then(r => r.json());
+### const { etudiant, compteUtilisateur } = data;
+### ```
+
+### ============================================
+### 17. CAS D'USAGE
+### ============================================
+
+### ### Cas 1: Interface d'Administration
+### ```javascript
+### // Affichage des informations complètes
+### function displayEtudiant(data) {
+###   const { etudiant, compteUtilisateur } = data;
+###   
+###   // Informations étudiant
+###   document.getElementById('nom').textContent = etudiant.nom;
+###   document.getElementById('matricule').textContent = etudiant.matricule;
+###   
+###   // Informations de connexion
+###   if (compteUtilisateur) {
+###     document.getElementById('email').textContent = compteUtilisateur.Email;
+###     document.getElementById('username').textContent = compteUtilisateur.DefaultUsername;
+###     document.getElementById('telephone').textContent = compteUtilisateur.Telephone;
+###   }
+### }
+### ```
+
+### ### Cas 2: Gestion des Comptes
+### ```javascript
+### // Vérifier si un étudiant a un compte
+### function hasAccount(data) {
+###   return data.compteUtilisateur !== null;
+### }
+### 
+### // Obtenir les informations de connexion
+### function getLoginInfo(data) {
+###   return data.compteUtilisateur || null;
+### }
+### ```
+
+### ============================================
+### 18. NOTES IMPORTANTES
+### ============================================
+
+### ✅ AVANTAGES:
+### 1. Informations complètes en une seule requête
+### 2. Cohérence avec les endpoints d'enseignants
+### 3. Facilite l'affichage dans l'interface utilisateur
+### 4. Évite les requêtes multiples côté client
+
+### 📊 NOUVELLES INFORMATIONS DISPONIBLES:
+### - IdUtilisateur: ID du compte utilisateur
+### - Email: Email de connexion
+### - DefaultUsername: Nom d'utilisateur par défaut
+### - Telephone: Téléphone de connexion
+### - NomComplet: Nom complet formaté
+### - Role: Rôle utilisateur ("Etudiant")
+
+### 🔄 ENDPOINTS DISPONIBLES:
+### 1. GET /api/Etudiant/{id} → Version enrichie (NOUVEAU)
+### 2. GET /api/Etudiant → Version classique (EXISTANT)
+### 3. GET /api/Etudiant/with-accounts → Tous avec comptes (NOUVEAU)
+### 4. GET /api/Etudiant/universite/{id} → Par université classique (EXISTANT)
+### 5. GET /api/Etudiant/universite/{id}/with-accounts → Par université avec comptes (NOUVEAU) ✨
+### 6. GET /api/Etudiant/Promotion/{id} → Par promotion classique (EXISTANT)
+### 7. GET /api/Etudiant/Promotion/{id}/with-accounts → Par promotion avec comptes (NOUVEAU) ✨
+### 8. GET /api/Etudiant/site/{id} → Par site classique (EXISTANT)
+### 9. GET /api/Etudiant/site/{id}/with-accounts → Par site avec comptes (NOUVEAU) ✨
+
+### ============================================
+

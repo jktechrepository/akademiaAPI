@@ -1,0 +1,145 @@
+### ========================================
+### TEST DEFAULT USERNAME - AUTHENTIFICATION
+### ========================================
+
+### 1. Authentification avec Email (méthode existante)
+POST https://localhost:7104/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "superadmin@akademia.cd",
+  "motDePasse": "Super-Admin"
+}
+
+### 2. Authentification avec DefaultUsername (nouveau)
+POST https://localhost:7104/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "jk2025",
+  "motDePasse": "Admin"
+}
+
+### 3. Authentification avec Telephone (méthode existante)
+POST https://localhost:7104/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "+243999999999",
+  "motDePasse": "123456"
+}
+
+### ========================================
+### TEST CREATION ETUDIANT AVEC DEFAULT USERNAME
+### ========================================
+
+### Variables pour JWT
+@accessToken = {{authenticate_email.response.body.accessToken}}
+
+### 4. Authentifier pour obtenir un token
+# @name authenticate_email
+POST https://localhost:7104/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "superadmin@akademia.cd",
+  "motDePasse": "Super-Admin"
+}
+
+### 5. Créer une nouvelle inscription (étudiant)
+POST https://localhost:7104/api/Inscription/Kansa_Akademique
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "idEtudiantExistant": null,
+  "nomEtudiant": "MUKENDI",
+  "postnomEtudiant": "NGOY",
+  "prenomEtudiant": "Jean",
+  "genreEtudiant": "M",
+  "dateNaissanceEtudiant": "2005-01-15",
+  "lieuNaissanceEtudiant": "Kinshasa",
+  "nationaliteEtudiant": "Congolaise",
+  "provinceEtudiant": "Kinshasa",
+  "villeEtudiant": "Kinshasa",
+  "communeEtudiant": "Gombe",
+  "quartierEtudiant": "Centre",
+  "avenueEtudiant": "Avenue de la Liberation",
+  "numeroEtudiant": "12",
+  "commentaireEtudiant": "Test DefaultUsername",
+  "photoEtudiantUrl": "",
+  "nomCompletTuteur": "MUKENDI Pierre",
+  "telephoneTuteur": "+243999999999",
+  "idPromotion": 1,
+  "idSite": 1,
+  "idAnneeAccademique": 1,
+  "dateInscription": "2025-10-12",
+  "statutInscription": "Validé",
+  "type": "Inscription"
+}
+
+### 6. Tester l'authentification avec le DefaultUsername généré
+### NOTE: Remplacer "AKD001234" par le DefaultUsername retourné dans la réponse précédente
+POST https://localhost:7104/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "AKD001234",
+  "motDePasse": "123456"
+}
+
+### ========================================
+### TEST CREATION ENSEIGNANT AVEC DEFAULT USERNAME
+### ========================================
+
+### 7. Créer un nouvel enseignant
+POST https://localhost:7104/api/Enseignant
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "matricule": "ENS2025001",
+  "nom": "KABAMBA",
+  "postnom": "MUKENDI",
+  "prenom": "Pierre",
+  "genre": "M",
+  "dateNaissance": "1985-05-10",
+  "telephoneEnseignant": "+243888888888",
+  "emailEnseignant": "pierre.kabamba@example.com",
+  "photoUrl": "",
+  "province": "Kinshasa",
+  "ville": "Kinshasa",
+  "commune": "Limete",
+  "quartier": "Industriel",
+  "avenue": "Avenue Likasi",
+  "numero": "45",
+  "idUniversite": 1,
+  "statut": true
+}
+
+### 8. Tester l'authentification avec le DefaultUsername généré pour l'enseignant
+### NOTE: Remplacer "ENS2025001234" par le DefaultUsername retourné
+POST https://localhost:7104/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "ENS2025001234",
+  "motDePasse": "123456"
+}
+
+### ========================================
+### VERIFICATION DES UTILISATEURS CREES
+### ========================================
+
+### 9. Récupérer tous les utilisateurs (vérifier les DefaultUsername)
+GET https://localhost:7104/api/Utilisateur
+Authorization: Bearer {{accessToken}}
+
+### 10. Récupérer les utilisateurs de rôle "Etudiant"
+GET https://localhost:7104/api/Utilisateur/role/4
+Authorization: Bearer {{accessToken}}
+
+### 11. Récupérer les utilisateurs de rôle "Enseignant"
+GET https://localhost:7104/api/Utilisateur/role/3
+Authorization: Bearer {{accessToken}}
+

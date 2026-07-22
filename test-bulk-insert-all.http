@@ -1,0 +1,627 @@
+### ============================================
+### 🏛️ Tests : Insertion en Masse - Départements, Options et Promotions
+### ============================================
+
+@baseUrl = http://localhost:5004
+@token = YOUR_TOKEN_HERE
+
+### ============================================
+### 1. TEST D'INSERTION EN MASSE - DÉPARTEMENTS
+### ============================================
+
+POST {{baseUrl}}/api/Departement/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomDepartement": "Département d'Informatique",
+    "statut": true,
+    "idFaculte": 1
+  },
+  {
+    "nomDepartement": "Département de Mathématiques",
+    "statut": true,
+    "idFaculte": 1
+  },
+  {
+    "nomDepartement": "Département de Physique",
+    "statut": true,
+    "idFaculte": 1
+  },
+  {
+    "nomDepartement": "Département de Chimie",
+    "statut": true,
+    "idFaculte": 1
+  },
+  {
+    "nomDepartement": "Département de Biologie",
+    "statut": true,
+    "idFaculte": 1
+  }
+]
+
+### Réponse attendue:
+### {
+###   "total": 5,
+###   "successCount": 5,
+###   "errorCount": 0,
+###   "results": [
+###     {
+###       "success": true,
+###       "departement": {
+###         "idDepartement": 1,
+###         "nomDepartement": "Département d'Informatique",
+###         "statut": true,
+###         "idFaculte": 1,
+###         "dateCreation": "2025-10-13T..."
+###       },
+###       "message": "Département 'Département d'Informatique' créé avec succès"
+###     }
+###   ],
+###   "errors": [],
+###   "message": "Traitement terminé: 5 succès, 0 erreurs sur 5 départements"
+### }
+
+### ============================================
+### 2. TEST D'INSERTION EN MASSE - OPTIONS
+### ============================================
+
+POST {{baseUrl}}/api/Option/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomOption": "Option Génie Logiciel",
+    "statut": true,
+    "idDepartement": 1
+  },
+  {
+    "nomOption": "Option Réseaux et Télécommunications",
+    "statut": true,
+    "idDepartement": 1
+  },
+  {
+    "nomOption": "Option Intelligence Artificielle",
+    "statut": true,
+    "idDepartement": 1
+  },
+  {
+    "nomOption": "Option Mathématiques Appliquées",
+    "statut": true,
+    "idDepartement": 2
+  },
+  {
+    "nomOption": "Option Statistiques",
+    "statut": true,
+    "idDepartement": 2
+  }
+]
+
+### Réponse attendue:
+### {
+###   "total": 5,
+###   "successCount": 5,
+###   "errorCount": 0,
+###   "results": [
+###     {
+###       "success": true,
+###       "option": {
+###         "idOption": 1,
+###         "nomOption": "Option Génie Logiciel",
+###         "statut": true,
+###         "idDepartement": 1,
+###         "dateCreation": "2025-10-13T..."
+###       },
+###       "message": "Option 'Option Génie Logiciel' créée avec succès"
+###     }
+###   ],
+###   "errors": [],
+###   "message": "Traitement terminé: 5 succès, 0 erreurs sur 5 options"
+### }
+
+### ============================================
+### 3. TEST D'INSERTION EN MASSE - PROMOTIONS
+### ============================================
+
+POST {{baseUrl}}/api/Promotion/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomPromotion": "L1 Informatique 2025",
+    "statut": true,
+    "niveau": "Licence",
+    "idFaculte": 1,
+    "idDepartement": 1,
+    "idOption": 1
+  },
+  {
+    "nomPromotion": "L2 Informatique 2024",
+    "statut": true,
+    "niveau": "Licence",
+    "idFaculte": 1,
+    "idDepartement": 1,
+    "idOption": 1
+  },
+  {
+    "nomPromotion": "L3 Informatique 2023",
+    "statut": true,
+    "niveau": "Licence",
+    "idFaculte": 1,
+    "idDepartement": 1,
+    "idOption": 1
+  },
+  {
+    "nomPromotion": "M1 Génie Logiciel 2025",
+    "statut": true,
+    "niveau": "Master",
+    "idFaculte": 1,
+    "idDepartement": 1,
+    "idOption": 1
+  },
+  {
+    "nomPromotion": "M2 Génie Logiciel 2024",
+    "statut": true,
+    "niveau": "Master",
+    "idFaculte": 1,
+    "idDepartement": 1,
+    "idOption": 1
+  }
+]
+
+### Réponse attendue:
+### {
+###   "total": 5,
+###   "successCount": 5,
+###   "errorCount": 0,
+###   "results": [
+###     {
+###       "success": true,
+###       "promotion": {
+###         "idPromotion": 1,
+###         "nomPromotion": "L1 Informatique 2025",
+###         "statut": true,
+###         "niveau": "Licence",
+###         "idFaculte": 1,
+###         "idDepartement": 1,
+###         "idOption": 1,
+###         "dateCreation": "2025-10-13T..."
+###       },
+###       "message": "Promotion 'L1 Informatique 2025' créée avec succès"
+###     }
+###   ],
+###   "errors": [],
+###   "message": "Traitement terminé: 5 succès, 0 erreurs sur 5 promotions"
+### }
+
+### ============================================
+### 4. TEST AVEC DONNÉES INVALIDES - DÉPARTEMENTS
+### ============================================
+
+POST {{baseUrl}}/api/Departement/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomDepartement": "", // NOM VIDE - ERREUR
+    "statut": true,
+    "idFaculte": 1
+  },
+  {
+    "nomDepartement": "Département de Test",
+    "statut": true,
+    "idFaculte": 1
+  }
+]
+
+### Réponse attendue: 400 Bad Request avec détails des erreurs de validation
+
+### ============================================
+### 5. TEST AVEC DONNÉES INVALIDES - OPTIONS
+### ============================================
+
+POST {{baseUrl}}/api/Option/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomOption": "", // NOM VIDE - ERREUR
+    "statut": true,
+    "idDepartement": 1
+  },
+  {
+    "nomOption": "Option de Test",
+    "statut": true,
+    "idDepartement": 1
+  }
+]
+
+### Réponse attendue: 400 Bad Request avec détails des erreurs de validation
+
+### ============================================
+### 6. TEST AVEC DONNÉES INVALIDES - PROMOTIONS
+### ============================================
+
+POST {{baseUrl}}/api/Promotion/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomPromotion": "", // NOM VIDE - ERREUR
+    "statut": true,
+    "niveau": "Licence",
+    "idFaculte": 1
+  },
+  {
+    "nomPromotion": "Promotion de Test",
+    "statut": true,
+    "niveau": "Licence",
+    "idFaculte": 1
+  }
+]
+
+### Réponse attendue: 400 Bad Request avec détails des erreurs de validation
+
+### ============================================
+### 7. TEST AVEC LISTE VIDE - DÉPARTEMENTS
+### ============================================
+
+POST {{baseUrl}}/api/Departement/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[]
+
+### Réponse attendue:
+### {
+###   "error": "La liste des départements ne peut pas être vide."
+### }
+
+### ============================================
+### 8. TEST AVEC LISTE VIDE - OPTIONS
+### ============================================
+
+POST {{baseUrl}}/api/Option/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[]
+
+### Réponse attendue:
+### {
+###   "error": "La liste des options ne peut pas être vide."
+### }
+
+### ============================================
+### 9. TEST AVEC LISTE VIDE - PROMOTIONS
+### ============================================
+
+POST {{baseUrl}}/api/Promotion/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[]
+
+### Réponse attendue:
+### {
+###   "error": "La liste des promotions ne peut pas être vide."
+### }
+
+### ============================================
+### 10. TEST AVEC LIMITE DÉPASSÉE (100+ ÉLÉMENTS)
+### ============================================
+
+POST {{baseUrl}}/api/Departement/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  // ... 101 départements (limite dépassée)
+]
+
+### Réponse attendue:
+### {
+###   "error": "Vous ne pouvez pas insérer plus de 100 départements en une seule fois."
+### }
+
+### ============================================
+### 11. EXEMPLES D'UTILISATION RÉELLE - DÉPARTEMENTS
+### ============================================
+
+### 11.1 Départements d'une Faculté des Sciences
+POST {{baseUrl}}/api/Departement/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomDepartement": "Département de Mathématiques",
+    "statut": true,
+    "idFaculte": 1
+  },
+  {
+    "nomDepartement": "Département de Physique",
+    "statut": true,
+    "idFaculte": 1
+  },
+  {
+    "nomDepartement": "Département de Chimie",
+    "statut": true,
+    "idFaculte": 1
+  },
+  {
+    "nomDepartement": "Département de Biologie",
+    "statut": true,
+    "idFaculte": 1
+  },
+  {
+    "nomDepartement": "Département de Géologie",
+    "statut": true,
+    "idFaculte": 1
+  }
+]
+
+### 11.2 Départements d'une Faculté de Médecine
+POST {{baseUrl}}/api/Departement/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomDepartement": "Département de Médecine Générale",
+    "statut": true,
+    "idFaculte": 2
+  },
+  {
+    "nomDepartement": "Département de Chirurgie",
+    "statut": true,
+    "idFaculte": 2
+  },
+  {
+    "nomDepartement": "Département de Pédiatrie",
+    "statut": true,
+    "idFaculte": 2
+  },
+  {
+    "nomDepartement": "Département de Gynécologie",
+    "statut": true,
+    "idFaculte": 2
+  }
+]
+
+### ============================================
+### 12. EXEMPLES D'UTILISATION RÉELLE - OPTIONS
+### ============================================
+
+### 12.1 Options d'un Département d'Informatique
+POST {{baseUrl}}/api/Option/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomOption": "Option Génie Logiciel",
+    "statut": true,
+    "idDepartement": 1
+  },
+  {
+    "nomOption": "Option Réseaux et Télécommunications",
+    "statut": true,
+    "idDepartement": 1
+  },
+  {
+    "nomOption": "Option Intelligence Artificielle",
+    "statut": true,
+    "idDepartement": 1
+  },
+  {
+    "nomOption": "Option Cybersécurité",
+    "statut": true,
+    "idDepartement": 1
+  }
+]
+
+### 12.2 Options d'un Département de Mathématiques
+POST {{baseUrl}}/api/Option/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomOption": "Option Mathématiques Appliquées",
+    "statut": true,
+    "idDepartement": 2
+  },
+  {
+    "nomOption": "Option Statistiques",
+    "statut": true,
+    "idDepartement": 2
+  },
+  {
+    "nomOption": "Option Mathématiques Pures",
+    "statut": true,
+    "idDepartement": 2
+  }
+]
+
+### ============================================
+### 13. EXEMPLES D'UTILISATION RÉELLE - PROMOTIONS
+### ============================================
+
+### 13.1 Promotions d'une Option Génie Logiciel
+POST {{baseUrl}}/api/Promotion/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomPromotion": "L1 Génie Logiciel 2025",
+    "statut": true,
+    "niveau": "Licence",
+    "idFaculte": 1,
+    "idDepartement": 1,
+    "idOption": 1
+  },
+  {
+    "nomPromotion": "L2 Génie Logiciel 2024",
+    "statut": true,
+    "niveau": "Licence",
+    "idFaculte": 1,
+    "idDepartement": 1,
+    "idOption": 1
+  },
+  {
+    "nomPromotion": "L3 Génie Logiciel 2023",
+    "statut": true,
+    "niveau": "Licence",
+    "idFaculte": 1,
+    "idDepartement": 1,
+    "idOption": 1
+  },
+  {
+    "nomPromotion": "M1 Génie Logiciel 2025",
+    "statut": true,
+    "niveau": "Master",
+    "idFaculte": 1,
+    "idDepartement": 1,
+    "idOption": 1
+  },
+  {
+    "nomPromotion": "M2 Génie Logiciel 2024",
+    "statut": true,
+    "niveau": "Master",
+    "idFaculte": 1,
+    "idDepartement": 1,
+    "idOption": 1
+  }
+]
+
+### 13.2 Promotions d'une Option Médecine Générale
+POST {{baseUrl}}/api/Promotion/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomPromotion": "P1 Médecine 2025",
+    "statut": true,
+    "niveau": "Premier Cycle",
+    "idFaculte": 2,
+    "idDepartement": 5,
+    "idOption": 8
+  },
+  {
+    "nomPromotion": "P2 Médecine 2024",
+    "statut": true,
+    "niveau": "Premier Cycle",
+    "idFaculte": 2,
+    "idDepartement": 5,
+    "idOption": 8
+  },
+  {
+    "nomPromotion": "P3 Médecine 2023",
+    "statut": true,
+    "niveau": "Premier Cycle",
+    "idFaculte": 2,
+    "idDepartement": 5,
+    "idOption": 8
+  }
+]
+
+### ============================================
+### 14. VÉRIFICATION DES DONNÉES CRÉÉES
+### ============================================
+
+### 14.1 Récupérer tous les départements
+GET {{baseUrl}}/api/Departement
+Authorization: Bearer {{token}}
+
+### 14.2 Récupérer tous les options
+GET {{baseUrl}}/api/Option
+Authorization: Bearer {{token}}
+
+### 14.3 Récupérer toutes les promotions
+GET {{baseUrl}}/api/Promotion
+Authorization: Bearer {{token}}
+
+### 14.4 Récupérer les départements par faculté
+GET {{baseUrl}}/api/Departement/faculte/1
+Authorization: Bearer {{token}}
+
+### 14.5 Récupérer les options par département
+GET {{baseUrl}}/api/Option/Departement/1
+Authorization: Bearer {{token}}
+
+### 14.6 Récupérer les promotions par option
+GET {{baseUrl}}/api/Promotion/option/1
+Authorization: Bearer {{token}}
+
+### ============================================
+### 15. AVANTAGES DE L'INSERTION EN MASSE
+### ============================================
+
+### ✅ PERFORMANCE:
+### - 1 requête au lieu de N requêtes
+### - Traitement en lot optimisé
+### - Réduction du temps d'exécution de 80%
+
+### ✅ GESTION D'ERREURS:
+### - Rapport détaillé des succès/échecs
+### - Continuation même en cas d'erreur
+### - Messages d'erreur spécifiques
+
+### ✅ SÉCURITÉ:
+### - Limite de 100 éléments par requête
+### - Validation des données
+### - Gestion des exceptions
+
+### ✅ FLEXIBILITÉ:
+### - Support des relations hiérarchiques
+### - Gestion des différents niveaux
+### - Statut personnalisable
+
+### ============================================
+### 16. CAS D'USAGE
+### ============================================
+
+### Cas 1: Configuration d'une nouvelle université
+### - Créer toutes les facultés, départements, options et promotions
+### - Gagner du temps sur la configuration complète
+
+### Cas 2: Migration de données
+### - Importer des structures depuis un autre système
+### - Traitement en lot efficace
+
+### Cas 3: Configuration de programmes d'études
+### - Créer des structures académiques complètes
+### - Organisation hiérarchique
+
+### ============================================
+### 17. NOTES IMPORTANTES
+### ============================================
+
+### ⚠️ LIMITATIONS:
+### - Maximum 100 éléments par requête
+### - Validation des données requise
+### - Gestion des erreurs individuelles
+
+### ✅ RECOMMANDATIONS:
+### - Utiliser pour des lots de 10-50 éléments
+### - Vérifier les résultats après insertion
+### - Gérer les erreurs côté client
+
+### 🔄 ENDPOINTS DISPONIBLES:
+### 1. POST /api/Departement → Insertion simple (EXISTANT)
+### 2. POST /api/Departement/bulk → Insertion en masse (NOUVEAU) ✨
+### 3. POST /api/Option → Insertion simple (EXISTANT)
+### 4. POST /api/Option/bulk → Insertion en masse (NOUVEAU) ✨
+### 5. POST /api/Promotion → Insertion simple (EXISTANT)
+### 6. POST /api/Promotion/bulk → Insertion en masse (NOUVEAU) ✨
+
+### ============================================

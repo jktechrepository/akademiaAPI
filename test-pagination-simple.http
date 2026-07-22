@@ -1,0 +1,11 @@
+### Test simple de pagination
+GET https://localhost:7104/api/Etudiant/paged?pageNumber=1&pageSize=5 HTTP/1.1
+Content-Type: application/json
+
+### Test page 2
+GET https://localhost:7104/api/Etudiant/paged?pageNumber=2&pageSize=5 HTTP/1.1
+Content-Type: application/json
+
+### Test avec pageSize par défaut
+GET https://localhost:7104/api/Etudiant/paged?pageNumber=1 HTTP/1.1
+Content-Type: application/json

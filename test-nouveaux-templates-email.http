@@ -1,0 +1,154 @@
+### 🧪 TEST DES NOUVEAUX TEMPLATES D'EMAIL
+### Date: 1 Décembre 2025
+### Description: Tests des nouveaux templates d'email avec design AWS-like
+
+@baseUrl = https://localhost:7104
+@token = YOUR_JWT_TOKEN_HERE
+
+###############################################################################
+# 📧 TEST 1: CRÉATION UTILISATEUR - EMAIL DE BIENVENUE
+###############################################################################
+
+### 1.1 - Créer un utilisateur pour tester l'email de bienvenue avec nouveau design
+POST {{baseUrl}}/api/Utilisateur
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nomUtilisateur": "Test",
+  "postNomUtilisateur": "Email",
+  "prenomUtilisateur": "Template",
+  "email": "votre.email@example.com",
+  "telephone": "+243900000000",
+  "motDePasse": "TestPass1234",
+  "genre": "M",
+  "dateNaissance": "1990-01-01",
+  "idRole": 2,
+  "idUniversite": 1,
+  "province": "Kinshasa",
+  "ville": "Kinshasa",
+  "commune": "Ngaliema",
+  "statut": true
+}
+
+### ✅ Résultat attendu:
+# - Utilisateur créé avec succès
+# - Email envoyé avec le NOUVEAU DESIGN:
+#   - Header gris foncé (#232f3e) avec logo "AKADEMIA" en blanc
+#   - Titre "Bienvenue sur Akademia" en grand (24px) et en gras
+#   - Mot de passe affiché en TRÈS GRAND (32px) et en gras
+#   - Design épuré et professionnel
+#   - Footer avec messages de sécurité
+
+###############################################################################
+# 🔐 TEST 2: RÉINITIALISATION MOT DE PASSE - EMAIL DE CODE
+###############################################################################
+
+### 2.1 - Demander une réinitialisation de mot de passe
+POST {{baseUrl}}/api/Utilisateur/password-reset/request
+Content-Type: application/json
+
+{
+  "email": "votre.email@example.com"
+}
+
+### ✅ Résultat attendu:
+# - Code de réinitialisation envoyé
+# - Email avec le NOUVEAU DESIGN:
+#   - Header gris foncé avec logo "AKADEMIA"
+#   - Titre "Vérifiez votre identité"
+#   - Code de vérification en TRÈS GRAND (48px) et en gras
+#   - Message d'expiration (15 minutes) en petit et italique
+#   - Design inspiré de l'email AWS
+
+###############################################################################
+# ✅ TEST 3: CONFIRMATION CHANGEMENT MOT DE PASSE
+###############################################################################
+
+### 3.1 - Changer le mot de passe (nécessite d'être authentifié)
+POST {{baseUrl}}/api/Utilisateur/change-password
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "ancienMotDePasse": "TestPass1234",
+  "nouveauMotDePasse": "NewPass1234"
+}
+
+### ✅ Résultat attendu:
+# - Mot de passe changé avec succès
+# - Email de confirmation envoyé avec le NOUVEAU DESIGN:
+#   - Header gris foncé avec logo "AKADEMIA"
+#   - Titre "Confirmation de changement de mot de passe"
+#   - Message de succès avec icône ✅
+#   - Informations de date/heure et IP
+#   - Avertissement de sécurité si non autorisé
+
+###############################################################################
+# 🎨 VÉRIFICATION DU DESIGN
+###############################################################################
+
+### Éléments à vérifier dans les emails reçus:
+
+# ✅ HEADER
+# - Bannière gris foncé (#232f3e)
+# - Logo "AKADEMIA" en blanc, centré
+# - Police moderne et épurée
+
+# ✅ CONTENU
+# - Titre principal en grand (24px) et en gras
+# - Salutation "Bonjour," en 16px
+# - Texte principal en 15px, couleur #545b64
+# - Codes/mots de passe en TRÈS GRAND et en gras
+# - Messages d'expiration en petit (13px) et italique
+
+# ✅ FOOTER
+# - Fond gris clair (#f8f9fa)
+# - Messages de sécurité
+# - Copyright et mentions légales
+# - Texte en petit (11-13px)
+
+# ✅ RESPONSIVE
+# - Design adaptatif pour mobile
+# - Largeur maximale: 600px
+# - Padding cohérent (30-40px)
+
+###############################################################################
+# 📊 CHECKLIST DE TEST
+###############################################################################
+
+# [ ] Email de bienvenue reçu
+# [ ] Header gris foncé visible
+# [ ] Logo "AKADEMIA" en blanc
+# [ ] Mot de passe affiché en grand (32px)
+# [ ] Design épuré et professionnel
+# [ ] Footer avec messages de sécurité
+# [ ] Email de réinitialisation avec code en grand (48px)
+# [ ] Message d'expiration visible
+# [ ] Email de confirmation avec design cohérent
+# [ ] Tous les emails sont responsive
+
+###############################################################################
+# 🐛 DEBUG
+###############################################################################
+
+### Si les emails ne sont pas reçus:
+# 1. Vérifier les logs de l'application
+# 2. Rechercher: "📧 Email de bienvenue programmé"
+# 3. Rechercher: "✅ Email de bienvenue envoyé avec succès"
+# 4. Vérifier la configuration SMTP dans appsettings.json
+# 5. Vérifier le dossier spam
+
+### Si le design n'est pas correct:
+# 1. Vérifier que le fichier EmailService.cs a été mis à jour
+# 2. Vérifier que l'application a été recompilée
+# 3. Vérifier que l'application a été redémarrée
+# 4. Vider le cache du client email
+
+
+
+
+
+
+
+

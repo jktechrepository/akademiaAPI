@@ -1,0 +1,312 @@
+### 🔔 TEST COMPLET DES NOTIFICATIONS AKADEMIA
+### Date: 1 Décembre 2025
+### Description: Tests complets du système de notifications
+
+@baseUrl = https://localhost:7104
+@token = YOUR_JWT_TOKEN_HERE
+@idDestinataire = 1
+@idExpediteur = 1
+
+###############################################################################
+# 🔐 ÉTAPE 1 : AUTHENTIFICATION
+###############################################################################
+
+### 1.1 - Se connecter pour obtenir un token JWT
+POST {{baseUrl}}/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "votre.email@example.com",
+  "motDePasse": "votre.mot.de.passe"
+}
+
+### ✅ Copiez le "accessToken" de la réponse et remplacez {{token}} ci-dessus
+
+###############################################################################
+# 📝 PARTIE 1 : NOTIFICATIONS BASE DE DONNÉES
+###############################################################################
+
+### 1.1 - Créer une notification
+POST {{baseUrl}}/api/Notification
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "titre": "Test de notification",
+  "contenu": "Ceci est un test de notification depuis le fichier HTTP",
+  "typeNotification": "info",
+  "idDestinataire": {{idDestinataire}},
+  "idExpediteur": {{idExpediteur}},
+  "icone": "🔔",
+  "lienAction": "/notifications"
+}
+
+### ✅ Résultat attendu:
+# - Notification créée avec succès
+# - Retourne l'objet Notification avec IdNotification
+
+### 1.2 - Récupérer toutes les notifications d'un destinataire
+GET {{baseUrl}}/api/Notification/destinataire/{{idDestinataire}}
+Authorization: Bearer {{token}}
+
+### 1.3 - Récupérer les notifications non lues
+GET {{baseUrl}}/api/Notification/destinataire/{{idDestinataire}}/non-lues
+Authorization: Bearer {{token}}
+
+### ✅ Résultat attendu:
+# - Liste des notifications non lues
+# - Chaque notification a "estLue": false
+
+### 1.4 - Récupérer une notification par ID
+GET {{baseUrl}}/api/Notification/1
+Authorization: Bearer {{token}}
+
+### 1.5 - Marquer une notification comme lue
+PUT {{baseUrl}}/api/Notification/1/marquer-lue
+Authorization: Bearer {{token}}
+
+### ✅ Résultat attendu:
+# - Notification marquée comme lue
+# - "estLue": true
+
+### 1.6 - Marquer toutes les notifications comme lues
+PUT {{baseUrl}}/api/Notification/destinataire/{{idDestinataire}}/marquer-toutes-lues
+Authorization: Bearer {{token}}
+
+### 1.7 - Supprimer une notification
+DELETE {{baseUrl}}/api/Notification/1
+Authorization: Bearer {{token}}
+
+###############################################################################
+# 📱 PARTIE 2 : NOTIFICATIONS PUSH (FIREBASE FCM)
+###############################################################################
+
+### 2.1 - Envoyer une notification push à un utilisateur
+POST {{baseUrl}}/api/NotificationPush/utilisateur/{{idDestinataire}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "titre": "Test Push Notification",
+  "corps": "Ceci est un test de notification push Firebase",
+  "donnees": {
+    "type": "test",
+    "action": "open_notification",
+    "idNotification": "123"
+  }
+}
+
+### ✅ Résultat attendu:
+# - Notification envoyée si l'utilisateur a un device enregistré
+# - Sinon: "Aucun device actif trouvé"
+
+### 2.2 - Envoyer une notification push par rôle
+POST {{baseUrl}}/api/NotificationPush/role/2
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "titre": "Annonce aux enseignants",
+  "corps": "Les cours reprennent lundi",
+  "donnees": {
+    "type": "annonce",
+    "date": "2025-12-01"
+  }
+}
+
+### ✅ Résultat attendu:
+# - Notification envoyée à tous les utilisateurs avec ce rôle
+# - Retourne le nombre de destinataires
+
+### 2.3 - Envoyer une notification push par université
+POST {{baseUrl}}/api/NotificationPush/universite/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "titre": "Annonce universitaire",
+  "corps": "Nouvelle session d'examens",
+  "donnees": {
+    "type": "examen",
+    "idUniversite": "1"
+  }
+}
+
+### 2.4 - Envoyer une notification push à un token spécifique
+POST {{baseUrl}}/api/NotificationPush/token
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "fcmToken": "VOTRE_TOKEN_FCM_ICI",
+  "titre": "Test direct",
+  "corps": "Notification envoyée directement au token",
+  "donnees": {
+    "type": "test"
+  }
+}
+
+### 2.5 - Envoyer une notification push avancée (avec image, son, badge)
+POST {{baseUrl}}/api/NotificationPush/avancee
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "fcmToken": "VOTRE_TOKEN_FCM_ICI",
+  "titre": "Notification avancée",
+  "corps": "Avec image et son",
+  "imageUrl": "https://example.com/image.jpg",
+  "clickAction": "/notifications/123",
+  "sound": "default",
+  "badge": "1",
+  "donnees": {
+    "type": "avancee"
+  }
+}
+
+###############################################################################
+# 🔔 PARTIE 3 : NOTIFICATIONS SIGNALR (TEMPS RÉEL)
+###############################################################################
+
+### ⚠️ SignalR nécessite un client WebSocket
+### Pour tester SignalR, utilisez un client JavaScript ou un outil comme:
+### - Postman (avec support WebSocket)
+### - Client HTML/JavaScript dans le navigateur
+### - Application mobile avec SignalR client
+
+### 3.1 - Endpoint SignalR Hub
+### URL: wss://localhost:7104/hubs/notifications
+### Méthode de connexion: WebSocket avec authentification JWT
+
+### Exemple JavaScript pour se connecter:
+### ```javascript
+### const connection = new signalR.HubConnectionBuilder()
+###     .withUrl("https://localhost:7104/hubs/notifications", {
+###         accessTokenFactory: () => "VOTRE_TOKEN_JWT"
+###     })
+###     .build();
+### 
+### await connection.start();
+### 
+### // Écouter les notifications
+### connection.on("ReceiveNotification", (notification) => {
+###     console.log("Nouvelle notification:", notification);
+### });
+### 
+### // Écouter le nombre de non-lues
+### connection.on("UnreadCountUpdated", (count) => {
+###     console.log("Non-lues:", count);
+### });
+### ```
+
+###############################################################################
+# ⚙️ PARTIE 4 : GESTION DES DEVICES (FCM)
+###############################################################################
+
+### 4.1 - Enregistrer un device (se fait automatiquement lors de l'authentification avec FCM token)
+### Lors de l'authentification, inclure:
+### {
+###   "emailOuTelephone": "...",
+###   "motDePasse": "...",
+###   "fcmToken": "VOTRE_TOKEN_FCM",
+###   "deviceType": "Android",
+###   "deviceModel": "Samsung Galaxy",
+###   "osVersion": "Android 14"
+### }
+
+### 4.2 - Récupérer les devices d'un utilisateur
+GET {{baseUrl}}/api/UserDevice/utilisateur/{{idDestinataire}}
+Authorization: Bearer {{token}}
+
+### 4.3 - Désactiver un device
+PUT {{baseUrl}}/api/UserDevice/1/desactiver
+Authorization: Bearer {{token}}
+
+### 4.4 - Activer un device
+PUT {{baseUrl}}/api/UserDevice/1/activer
+Authorization: Bearer {{token}}
+
+###############################################################################
+# ⚙️ PARTIE 5 : PRÉFÉRENCES DE NOTIFICATIONS
+###############################################################################
+
+### 5.1 - Récupérer les préférences d'un utilisateur
+GET {{baseUrl}}/api/NotificationPreference/utilisateur/{{idDestinataire}}
+Authorization: Bearer {{token}}
+
+### 5.2 - Mettre à jour les préférences
+PUT {{baseUrl}}/api/NotificationPreference/utilisateur/{{idDestinataire}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "notificationsEmail": true,
+  "notificationsPush": true,
+  "notificationsInApp": true,
+  "heuresSilencieusesDebut": "22:00",
+  "heuresSilencieusesFin": "08:00",
+  "joursSilencieux": ["samedi", "dimanche"]
+}
+
+###############################################################################
+# 📊 CHECKLIST DE TEST
+###############################################################################
+
+### Notifications BDD
+# [ ] Créer une notification
+# [ ] Récupérer les notifications d'un destinataire
+# [ ] Récupérer les notifications non lues
+# [ ] Marquer une notification comme lue
+# [ ] Marquer toutes les notifications comme lues
+# [ ] Supprimer une notification
+
+### Notifications Push (FCM)
+# [ ] Envoyer à un utilisateur
+# [ ] Envoyer par rôle
+# [ ] Envoyer par université
+# [ ] Envoyer à un token spécifique
+# [ ] Envoyer une notification avancée
+
+### SignalR (Temps Réel)
+# [ ] Se connecter au hub
+# [ ] Recevoir une notification en temps réel
+# [ ] Recevoir le nombre de non-lues mis à jour
+# [ ] Marquer une notification comme lue via SignalR
+
+### Devices
+# [ ] Enregistrer un device (via authentification)
+# [ ] Récupérer les devices d'un utilisateur
+# [ ] Désactiver/Activer un device
+
+### Préférences
+# [ ] Récupérer les préférences
+# [ ] Mettre à jour les préférences
+
+###############################################################################
+# 🐛 DÉPANNAGE
+###############################################################################
+
+### Les notifications push ne sont pas reçues
+# 1. Vérifier que Firebase est configuré (firebase-credentials.json existe)
+# 2. Vérifier que l'utilisateur a un device enregistré
+# 3. Vérifier que le FCM token est valide
+# 4. Vérifier les logs: tail -f logs/log-*.txt | grep -i firebase
+
+### SignalR ne fonctionne pas
+# 1. Vérifier que le hub est mappé dans Program.cs
+# 2. Vérifier que CORS est configuré pour SignalR
+# 3. Vérifier que le token JWT est valide
+# 4. Vérifier la connexion WebSocket dans les DevTools du navigateur
+
+### Les notifications BDD ne sont pas créées
+# 1. Vérifier la connexion à la base de données
+# 2. Vérifier que l'utilisateur destinataire existe
+# 3. Vérifier les logs pour les erreurs
+
+
+
+
+
+
+
+

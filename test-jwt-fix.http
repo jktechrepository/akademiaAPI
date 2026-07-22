@@ -1,0 +1,89 @@
+### 🔧 TEST DE CORRECTION JWT - ORDRE DES MIDDLEWARES
+### Date: 11 Octobre 2025
+### Objectif: Vérifier que le token JWT fonctionne après correction de l'ordre des middlewares
+
+@baseUrl = https://localhost:7104
+
+### ========================================
+### 1. AUTHENTIFICATION - OBTENIR LE TOKEN
+### ========================================
+
+# Test Super-Admin
+POST {{baseUrl}}/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "email": "superadmin@kansaakademia.cd",
+  "motDePasse": "Super-Admin"
+}
+
+### ========================================
+### 2. TEST DU TOKEN JWT (remplacez YOUR_TOKEN par le token obtenu ci-dessus)
+### ========================================
+
+# Test accès aux universités avec token
+GET {{baseUrl}}/api/Universite
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+# Test accès aux rôles avec token
+GET {{baseUrl}}/api/Role
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+# Test accès aux étudiants avec token
+GET {{baseUrl}}/api/Etudiant
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+# Test accès aux affectations de cours avec token (c'était le problème)
+GET {{baseUrl}}/api/AffectationCours
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+### ========================================
+### 3. TEST SANS TOKEN (devrait échouer avec 401)
+### ========================================
+
+# Test sans token
+GET {{baseUrl}}/api/Universite
+
+### ========================================
+### 4. TEST AVEC TOKEN INVALIDE (devrait échouer avec 401)
+### ========================================
+
+# Test avec token invalide
+GET {{baseUrl}}/api/Universite
+Authorization: Bearer invalid_token_here
+
+### ========================================
+### 5. TEST ENDPOINTS PUBLICS (devraient fonctionner sans token)
+### ========================================
+
+# Health check (public)
+GET {{baseUrl}}/health
+
+# Metrics (public)
+GET {{baseUrl}}/api/Metrics
+
+### ========================================
+### NOTES D'UTILISATION
+### ========================================
+
+# 1. Remplacez "YOUR_JWT_TOKEN_HERE" par le token obtenu lors de l'authentification
+# 2. Les endpoints protégés doivent maintenant accepter le token valide
+# 3. Les endpoints sans token doivent retourner 401
+# 4. Les endpoints publics doivent retourner 200 OK
+
+### ========================================
+### CORRECTION APPLIQUÉE
+### ========================================
+
+# PROBLÈME: Le middleware UseCustomAuthorization() était placé AVANT UseAuthentication()
+# SOLUTION: Déplacé UseCustomAuthorization() APRÈS UseAuthentication()
+#
+# Ancien ordre (INCORRECT):
+# app.UseCustomAuthorization();     // ❌ Avant authentication
+# app.UseAuthentication();
+# app.UseAuthorization();
+#
+# Nouvel ordre (CORRECT):
+# app.UseAuthentication();          // ✅ Authentication en premier
+# app.UseCustomAuthorization();     // ✅ Puis autorisation personnalisée
+# app.UseAuthorization();

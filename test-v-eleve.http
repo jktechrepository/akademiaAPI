@@ -1,0 +1,211 @@
+### Test de la vue V_Etudiant
+
+### Récupérer tous les étudiants avec leurs informations complètes
+GET https://localhost:7001/api/V_Etudiant
+Content-Type: application/json
+
+###
+
+### Récupérer un étudiant par son ID
+GET https://localhost:7001/api/V_Etudiant/1
+Content-Type: application/json
+
+###
+
+### Récupérer un étudiant par sa référence
+GET https://localhost:7001/api/V_Etudiant/reference/{{etudiantReference}}
+Content-Type: application/json
+
+###
+
+### Récupérer un étudiant par son matricule
+GET https://localhost:7001/api/V_Etudiant/matricule/ETUDIANT001
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants d'une école
+GET https://localhost:7001/api/V_Etudiant/site/1
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants d'une classe
+GET https://localhost:7001/api/V_Etudiant/classe/1
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants d'un tuteur
+GET https://localhost:7001/api/V_Etudiant/tuteur/1
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants actifs
+GET https://localhost:7001/api/V_Etudiant/statut/True
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants par genre
+GET https://localhost:7001/api/V_Etudiant/genre/M
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants par nationalité
+GET https://localhost:7001/api/V_Etudiant/nationalite/Congolais
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants par province
+GET https://localhost:7001/api/V_Etudiant/province/Kinshasa
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants par ville
+GET https://localhost:7001/api/V_Etudiant/ville/Kinshasa
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants par commune
+GET https://localhost:7001/api/V_Etudiant/commune/Gombe
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants créés à une date spécifique
+GET https://localhost:7001/api/V_Etudiant/date-creation/2024-01-15
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants créés dans une plage de dates
+GET https://localhost:7001/api/V_Etudiant/date-creation-range?dateDebut=2024-01-01&dateFin=2024-12-31
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants nés à une date spécifique
+GET https://localhost:7001/api/V_Etudiant/date-naissance/2010-05-15
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants nés dans une plage de dates
+GET https://localhost:7001/api/V_Etudiant/date-naissance-range?dateDebut=2010-01-01&dateFin=2010-12-31
+Content-Type: application/json
+
+###
+
+### Rechercher des étudiants par nom complet
+GET https://localhost:7001/api/V_Etudiant/nom-complet/Jean
+Content-Type: application/json
+
+###
+
+### Rechercher des étudiants par nom
+GET https://localhost:7001/api/V_Etudiant/nom/Dupont
+Content-Type: application/json
+
+###
+
+### Rechercher des étudiants par prénom
+GET https://localhost:7001/api/V_Etudiant/prenom/Pierre
+Content-Type: application/json
+
+###
+
+### Rechercher des étudiants par lieu de naissance
+GET https://localhost:7001/api/V_Etudiant/lieu-naissance/Kinshasa
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants d'une section
+GET https://localhost:7001/api/V_Etudiant/section/1
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants d'une option
+GET https://localhost:7001/api/V_Etudiant/option/1
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants avec des tuteurs actifs
+GET https://localhost:7001/api/V_Etudiant/statut-tuteur/True
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants par email du tuteur
+GET https://localhost:7001/api/V_Etudiant/email-tuteur/parent@example.com
+Content-Type: application/json
+
+###
+
+### Récupérer tous les étudiants par téléphone du tuteur
+GET https://localhost:7001/api/V_Etudiant/telephone-tuteur/+243123456789
+Content-Type: application/json
+
+###
+
+### Compter le nombre total d'étudiants
+GET https://localhost:7001/api/V_Etudiant/count
+Content-Type: application/json
+
+###
+
+### Compter le nombre d'étudiants par école
+GET https://localhost:7001/api/V_Etudiant/count/site/1
+Content-Type: application/json
+
+###
+
+### Compter le nombre d'étudiants par classe
+GET https://localhost:7001/api/V_Etudiant/count/classe/1
+Content-Type: application/json
+
+###
+
+### Compter le nombre d'étudiants par tuteur
+GET https://localhost:7001/api/V_Etudiant/count/tuteur/1
+Content-Type: application/json
+
+###
+
+### Compter le nombre d'étudiants par statut
+GET https://localhost:7001/api/V_Etudiant/count/statut/True
+Content-Type: application/json
+
+###
+
+### Compter le nombre d'étudiants par genre
+GET https://localhost:7001/api/V_Etudiant/count/genre/M
+Content-Type: application/json
+
+###
+
+### Vérifier si un étudiant existe par ID
+GET https://localhost:7001/api/V_Etudiant/exists/1
+Content-Type: application/json
+
+###
+
+### Vérifier si un étudiant existe par référence
+GET https://localhost:7001/api/V_Etudiant/exists/reference/{{etudiantReference}}
+Content-Type: application/json
+
+###
+
+### Vérifier si un étudiant existe par matricule
+GET https://localhost:7001/api/V_Etudiant/exists/matricule/ELEVE001
+Content-Type: application/json
+
+###

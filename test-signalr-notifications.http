@@ -1,0 +1,217 @@
+### Test SignalR - Notifications en temps réel
+### URL du hub: wss://localhost:7104/hubs/notifications ou ws://localhost:5004/hubs/notifications
+
+### ========================
+### ÉTAPE 1: Authentification
+### ========================
+
+### 1. Se connecter pour obtenir le token JWT
+POST https://localhost:7104/api/Authentification/Login
+Content-Type: application/json
+
+{
+  "email": "superadmin@akademia.cd",
+  "motDePasse": "Super-Admin"
+}
+
+### Copier le token reçu et l'utiliser pour les tests SignalR
+
+### ========================
+### ÉTAPE 2: Test de création de notifications
+### (Ces endpoints déclencheront l'envoi via SignalR)
+### ========================
+
+### 2. Créer une notification (déclenchera SignalR)
+POST https://localhost:7104/api/Notifications
+Content-Type: application/json
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+{
+  "titre": "Test SignalR",
+  "contenu": "Ceci est une notification de test envoyée via SignalR en temps réel",
+  "typeNotification": "info",
+  "idDestinataire": 1,
+  "idExpediteur": 1
+}
+
+### 3. Créer une notification pour un site
+POST https://localhost:7104/api/Notifications
+Content-Type: application/json
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+{
+  "titre": "Notification Site",
+  "contenu": "Notification pour tout le site",
+  "typeNotification": "annonce",
+  "idSite": 1,
+  "idExpediteur": 1
+}
+
+### 4. Créer une notification pour une promotion
+POST https://localhost:7104/api/Notifications
+Content-Type: application/json
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+{
+  "titre": "Notification Promotion",
+  "contenu": "Notification pour toute la promotion",
+  "typeNotification": "academique",
+  "idPromotion": 1,
+  "idExpediteur": 1
+}
+
+### 5. Créer une notification urgente
+POST https://localhost:7104/api/Notifications
+Content-Type: application/json
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+{
+  "titre": "⚠️ ALERTE URGENTE",
+  "contenu": "Ceci est une notification urgente de test",
+  "typeNotification": "alerte",
+  "idDestinataire": 1,
+  "idExpediteur": 1
+}
+
+### 6. Créer une notification de nouvelle note
+POST https://localhost:7104/api/Notifications
+Content-Type: application/json
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+{
+  "titre": "📝 Nouvelle note disponible",
+  "contenu": "Votre note pour le cours de Mathématiques a été publiée",
+  "typeNotification": "note",
+  "idDestinataire": 1,
+  "idExpediteur": 1,
+  "idCours": 1
+}
+
+### 7. Créer une notification de présence
+POST https://localhost:7104/api/Notifications
+Content-Type: application/json
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+{
+  "titre": "✅ Présence enregistrée",
+  "contenu": "Votre présence au cours a été enregistrée avec succès",
+  "typeNotification": "presence",
+  "idDestinataire": 1,
+  "idExpediteur": 1
+}
+
+### ========================
+### ÉTAPE 3: Récupérer les notifications
+### ========================
+
+### 8. Lister toutes les notifications
+GET https://localhost:7104/api/Notifications
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+### 9. Récupérer les notifications d'un destinataire
+GET https://localhost:7104/api/Notifications/destinataire/1
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+### 10. Récupérer les notifications non lues
+GET https://localhost:7104/api/Notifications/destinataire/1/non-lues
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+### 11. Marquer une notification comme lue
+PUT https://localhost:7104/api/Notifications/1/marquer-comme-lue
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+### ========================
+### INSTRUCTIONS POUR TESTER SIGNALR
+### ========================
+
+# Pour tester SignalR, vous devez utiliser un client JavaScript ou une application frontend.
+# Voici un exemple de code JavaScript pour se connecter au hub SignalR:
+
+/*
+// 1. Installer le client SignalR
+npm install @microsoft/signalr
+
+// 2. Code pour se connecter au hub
+import * as signalR from "@microsoft/signalr";
+
+const token = "YOUR_JWT_TOKEN_HERE";
+
+const connection = new signalR.HubConnectionBuilder()
+    .withUrl("https://localhost:7104/hubs/notifications", {
+        accessTokenFactory: () => token
+    })
+    .withAutomaticReconnect()
+    .configureLogging(signalR.LogLevel.Information)
+    .build();
+
+// Écouter les notifications en temps réel
+connection.on("ReceiveNotification", (notification) => {
+    console.log("📬 Nouvelle notification reçue:", notification);
+    
+    // Afficher la notification à l'utilisateur
+    alert(`${notification.title}: ${notification.message}`);
+});
+
+// Écouter les changements de statut
+connection.on("StatusChanged", (statusData) => {
+    console.log("📊 Changement de statut:", statusData);
+});
+
+// Écouter les nouveaux messages
+connection.on("NewMessage", (messageData) => {
+    console.log("💬 Nouveau message:", messageData);
+});
+
+// Écouter les nouvelles notes
+connection.on("NewGrade", (gradeData) => {
+    console.log("📝 Nouvelle note:", gradeData);
+});
+
+// Démarrer la connexion
+connection.start()
+    .then(() => {
+        console.log("✅ Connecté au hub SignalR");
+        
+        // Rejoindre des groupes spécifiques
+        connection.invoke("JoinGroup", "site_1");
+        connection.invoke("JoinGroup", "promotion_1");
+    })
+    .catch(err => console.error("❌ Erreur de connexion:", err));
+
+// Vérifier le statut de connexion
+connection.invoke("GetConnectionStatus")
+    .then((status) => {
+        console.log("📊 Statut de connexion:", status);
+    });
+*/
+
+### ========================
+### TEST AVEC POSTMAN
+### ========================
+
+# Postman ne supporte pas nativement WebSocket/SignalR pour les tests interactifs.
+# Utilisez plutôt:
+# 1. Une application web de test (HTML/JavaScript)
+# 2. Un outil comme SignalR Client Test (extension VS Code)
+# 3. Un client C# de test
+
+### ========================
+### ÉVÉNEMENTS SIGNALR DISPONIBLES
+### ========================
+
+# Côté serveur → client:
+# - ReceiveNotification : Recevoir une nouvelle notification
+# - StatusChanged : Notification de changement de statut
+# - NewMessage : Nouveau message
+# - NewGrade : Nouvelle note
+# - JoinedGroup : Confirmation d'adhésion à un groupe
+# - LeftGroup : Confirmation de départ d'un groupe
+# - ConnectionStatus : Statut de la connexion
+# - NotificationMarkedAsRead : Confirmation de lecture
+
+# Côté client → serveur:
+# - JoinGroup(groupName) : Rejoindre un groupe
+# - LeaveGroup(groupName) : Quitter un groupe
+# - MarkNotificationAsRead(notificationId) : Marquer comme lue
+# - GetConnectionStatus() : Obtenir le statut
+

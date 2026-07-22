@@ -1,0 +1,265 @@
+### ===============================================
+### TEST INSCRIPTION AVEC CRÉATION AUTOMATIQUE DE COMPTE UTILISATEUR ÉTUDIANT
+### ===============================================
+### 
+### Cette fonctionnalité crée automatiquement un compte utilisateur "Etudiant"
+### lors de l'inscription, similaire à la création d'un Admin pour une Université.
+###
+### Format Email généré : {matricule}@akademia.cd
+### Mot de passe par défaut : Le matricule de l'étudiant
+### Rôle : Etudiant
+### ===============================================
+
+@baseUrl = http://localhost:5004
+@nomSite = Kansa Akademique
+
+### ===============================================
+### 1. CRÉER UNE INSCRIPTION (NOUVEL ÉTUDIANT)
+### ===============================================
+### Cela créera automatiquement :
+### - Un étudiant avec son matricule
+### - Un utilisateur Etudiant avec :
+###   * Email : {matricule}@akademia.cd
+###   * Mot de passe : {matricule}
+###   * Rôle : Etudiant
+
+POST {{baseUrl}}/api/Inscription/{{nomSite}}
+Content-Type: application/json
+
+{
+  "type": "Inscription",
+  "idSite": 1,
+  "idPromotion": 1,
+  "idAnneeAccademique": 1,
+  "dateInscription": "2025-10-10T10:00:00",
+  "statutInscription": "Confirmé",
+  
+  "nomEtudiant": "MUKENDI",
+  "postnomEtudiant": "KABONGO",
+  "prenomEtudiant": "Jean",
+  "genreEtudiant": "M",
+  "dateNaissanceEtudiant": "2005-03-15T00:00:00",
+  "lieuNaissanceEtudiant": "Kinshasa",
+  "nationaliteEtudiant": "Congolais",
+  "photoEtudiantUrl": "https://example.com/photo.jpg",
+  
+  "provinceEtudiant": "Kinshasa",
+  "villeEtudiant": "Kinshasa",
+  "communeEtudiant": "Gombe",
+  "quartierEtudiant": "Centre",
+  "avenueEtudiant": "Victoria",
+  "numeroEtudiant": "25",
+  "commentaireEtudiant": "Nouvel étudiant",
+  
+  "nomCompletTuteur": "Pierre MUKENDI",
+  "telephoneTuteur": "+243812345678"
+}
+
+### ===============================================
+### RÉPONSE ATTENDUE
+### ===============================================
+### {
+###   "success": true,
+###   "message": "Inscription effectuée avec succès.",
+###   "idInscription": 1,
+###   "idEtudiant": 1,
+###   "inscription": { ... },
+###   "compteUtilisateur": {
+###     "idUtilisateur": 5,
+###     "email": "kakmj25gcv42@akademia.cd",  // 42 = minute actuelle
+###     "telephone": "+243812345678",
+###     "motDePasseParDefaut": "123456",      // ⚠️ Mot de passe simple
+###     "nomComplet": "Jean MUKENDI KABONGO",
+###     "role": "Etudiant"
+###   }
+### }
+
+### ===============================================
+### 2. TESTER LA CONNEXION AVEC LE COMPTE CRÉÉ
+### ===============================================
+### ⚠️ IMPORTANT : Remplacez "42" par la minute actuelle au moment de la création
+### Le mot de passe par défaut est : 123456
+
+POST {{baseUrl}}/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "kakmj25gcv42@akademia.cd",
+  "motDePasse": "123456"
+}
+
+### ===============================================
+### RÉPONSE AVEC FLAG CHANGEMENT MOT DE PASSE
+### ===============================================
+### {
+###   "utilisateur": { ... },
+###   "doitChangerMotDePasse": true,
+###   "message": "Vous devez changer votre mot de passe avant de continuer..."
+### }
+
+### ===============================================
+### 3. VÉRIFIER L'UTILISATEUR CRÉÉ
+### ===============================================
+### Récupérer l'utilisateur par email pour voir tous ses détails
+
+GET {{baseUrl}}/api/Utilisateur/email/kakmj25gcv42@akademia.cd
+
+### ===============================================
+### 4. CRÉER UNE DEUXIÈME INSCRIPTION (AUTRE ÉTUDIANT)
+### ===============================================
+
+POST {{baseUrl}}/api/Inscription/{{nomSite}}
+Content-Type: application/json
+
+{
+  "type": "Inscription",
+  "idSite": 1,
+  "idPromotion": 1,
+  "idAnneeAccademique": 1,
+  "dateInscription": "2025-10-10T11:00:00",
+  "statutInscription": "Confirmé",
+  
+  "nomEtudiant": "KASONGO",
+  "postnomEtudiant": "MWAMBA",
+  "prenomEtudiant": "Marie",
+  "genreEtudiant": "F",
+  "dateNaissanceEtudiant": "2004-08-22T00:00:00",
+  "lieuNaissanceEtudiant": "Lubumbashi",
+  "nationaliteEtudiant": "Congolaise",
+  
+  "provinceEtudiant": "Kinshasa",
+  "villeEtudiant": "Kinshasa",
+  "communeEtudiant": "Limete",
+  "quartierEtudiant": "Industriel",
+  "avenueEtudiant": "Lumumba",
+  "numeroEtudiant": "142",
+  
+  "nomCompletTuteur": "Joseph KASONGO",
+  "telephoneTuteur": "+243898765432"
+}
+
+### ===============================================
+### 5. TESTER RÉINSCRIPTION (NE CRÉE PAS DE NOUVEAU COMPTE)
+### ===============================================
+### La réinscription ne crée pas de nouveau compte utilisateur
+### car l'étudiant existe déjà
+
+POST {{baseUrl}}/api/Inscription/{{nomSite}}
+Content-Type: application/json
+
+{
+  "type": "Réinscription",
+  "idEtudiantExistant": 1,
+  "idSite": 1,
+  "idPromotion": 2,
+  "idAnneeAccademique": 2,
+  "dateInscription": "2026-09-01T10:00:00",
+  "statutInscription": "Confirmé",
+  
+  "nomEtudiant": "MUKENDI",
+  "postnomEtudiant": "KABONGO",
+  "prenomEtudiant": "Jean",
+  "genreEtudiant": "M",
+  "dateNaissanceEtudiant": "2005-03-15T00:00:00",
+  "lieuNaissanceEtudiant": "Kinshasa",
+  "nationaliteEtudiant": "Congolais",
+  
+  "nomCompletTuteur": "Pierre MUKENDI",
+  "telephoneTuteur": "+243812345678"
+}
+
+### ===============================================
+### 6. RÉCUPÉRER TOUS LES ÉTUDIANTS (RÔLE)
+### ===============================================
+### Vérifier que les utilisateurs ont le rôle "Etudiant" (IdRole = 4)
+
+GET {{baseUrl}}/api/Utilisateur/role/4
+
+### ===============================================
+### 7. RÉCUPÉRER TOUTES LES INSCRIPTIONS
+### ===============================================
+
+GET {{baseUrl}}/api/Inscription
+
+### ===============================================
+### 8. CHANGER LE MOT DE PASSE D'UN ÉTUDIANT (OBLIGATOIRE)
+### ===============================================
+### ⚠️ L'étudiant DOIT changer son mot de passe à la première connexion
+
+POST {{baseUrl}}/api/Utilisateur/changer_mot_de_passe
+Content-Type: application/json
+
+{
+  "idUtilisateur": 5,
+  "ancienMotDePasse": "123456",
+  "nouveauMotDePasse": "MonNouveauMotDePasse123",
+  "confirmerNouveauMotDePasse": "MonNouveauMotDePasse123"
+}
+
+### ===============================================
+### 9. SE RECONNECTER AVEC LE NOUVEAU MOT DE PASSE
+### ===============================================
+### Cette fois, l'utilisateur NE doit PAS être forcé de changer le mot de passe
+
+POST {{baseUrl}}/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "kakmj25gcv42@akademia.cd",
+  "motDePasse": "MonNouveauMotDePasse123"
+}
+
+### ===============================================
+### RÉPONSE NORMALE (SANS FLAG)
+### ===============================================
+### {
+###   "idUtilisateur": 5,
+###   "email": "kakmj25gcv42@akademia.cd",
+###   "nomComplet": "Jean MUKENDI KABONGO",
+###   ... autres champs utilisateur
+### }
+### ⚠️ Notez l'absence du flag "doitChangerMotDePasse"
+
+### ===============================================
+### NOTES IMPORTANTES
+### ===============================================
+### 
+### 1. Le matricule est généré automatiquement selon le format :
+###    [3 initiales école] + [Initiale nom] + [Initiale prénom] + [Année] + [Commune] + [Quartier] + [Avenue]
+###    Exemple : KAKMJ25GCV = Kansa Akademique + Jean + MUKENDI + 2025 + Gombe + Centre + Victoria
+###
+### 2. L'email est généré comme : {matricule}{minute}@akademia.cd
+###    Exemple : kakmj25gcv42@akademia.cd (si inscrit à la minute 42)
+###    ⚠️ La minute est celle du moment de la création (00-59)
+###
+### 3. Le mot de passe par défaut est SIMPLE : "123456"
+###    ⚠️ L'étudiant DOIT le changer à la première connexion
+###
+### 4. Flag "DoitChangerMotDePasse" :
+###    - Mis à TRUE lors de la création du compte
+###    - Retourné lors de l'authentification si TRUE
+###    - Mis à FALSE après le changement de mot de passe
+###
+### 5. Le compte utilisateur hérite de toutes les informations de l'étudiant :
+###    - Nom, Prénom, PostNom
+###    - Date de naissance, Lieu de naissance
+###    - Genre
+###    - Adresse complète
+###    - Photo (si fournie)
+###    - Téléphone du tuteur
+###
+### 6. L'utilisateur est automatiquement associé à l'université via le site
+###
+### 7. En cas de réinscription (IdEtudiantExistant fourni), aucun nouveau compte n'est créé
+###
+### 8. En cas d'erreur lors de la création du compte, l'inscription continue quand même
+###    (le compte utilisateur est optionnel)
+###
+### 9. WORKFLOW DE PREMIÈRE CONNEXION :
+###    a) L'étudiant se connecte avec email + "123456"
+###    b) L'API retourne doitChangerMotDePasse: true
+###    c) L'étudiant DOIT changer son mot de passe
+###    d) Après changement, il peut se reconnecter normalement
+###
+### ===============================================
+

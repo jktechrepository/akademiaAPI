@@ -1,0 +1,39 @@
+### Test de la cascade de désactivation d'une université
+### Ce test vérifie que quand on désactive une université, 
+### tous les utilisateurs et sites associés sont aussi désactivés
+
+### 1. Récupérer une université existante
+GET https://localhost:7000/api/Universite
+Accept: application/json
+
+### 2. Récupérer les utilisateurs de cette université (avant désactivation)
+GET https://localhost:7000/api/Utilisateur
+Accept: application/json
+
+### 3. Récupérer les sites de cette université (avant désactivation)
+GET https://localhost:7000/api/Site
+Accept: application/json
+
+### 4. Désactiver une université (remplacer {id} par l'ID réel)
+PUT https://localhost:7000/api/Universite/toggle-statut/1
+Content-Type: application/json
+
+### 5. Vérifier que l'université est désactivée
+GET https://localhost:7000/api/Universite/1
+Accept: application/json
+
+### 6. Vérifier que tous les utilisateurs de cette université sont désactivés
+GET https://localhost:7000/api/Utilisateur
+Accept: application/json
+
+### 7. Vérifier que tous les sites de cette université sont désactivés
+GET https://localhost:7000/api/Site
+Accept: application/json
+
+### 8. Réactiver l'université pour restaurer l'état
+PUT https://localhost:7000/api/Universite/toggle-statut/1
+Content-Type: application/json
+
+### 9. Vérifier que l'université est réactivée
+GET https://localhost:7000/api/Universite/1
+Accept: application/json

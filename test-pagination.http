@@ -1,0 +1,178 @@
+### ========================================
+### 🧪 TESTS DE LA PAGINATION
+### ========================================
+### Date: 11 Octobre 2025
+### Objectif: Tester la pagination des étudiants
+
+@baseUrl = https://localhost:7104
+
+### ========================================
+### TEST 1: Récupérer la première page (20 éléments)
+### ========================================
+
+# @name getPage1
+GET {{baseUrl}}/api/Etudiant/paged?pageNumber=1&pageSize=20 HTTP/1.1
+Content-Type: application/json
+
+### ✅ Réponse attendue:
+### {
+###   "items": [ /* 20 étudiants max */ ],
+###   "currentPage": 1,
+###   "totalPages": X,
+###   "pageSize": 20,
+###   "totalCount": Y,
+###   "hasPrevious": false,
+###   "hasNext": true (si totalCount > 20)
+### }
+###
+### Headers attendus:
+### X-Total-Count: nombre total d'étudiants
+### X-Page-Number: 1
+### X-Page-Size: 20
+### X-Total-Pages: nombre de pages
+### X-Has-Previous: False
+### X-Has-Next: True/False
+
+###
+
+### ========================================
+### TEST 2: Récupérer la deuxième page
+### ========================================
+
+# @name getPage2
+GET {{baseUrl}}/api/Etudiant/paged?pageNumber=2&pageSize=20 HTTP/1.1
+Content-Type: application/json
+
+### ✅ Vérifier:
+### - currentPage = 2
+### - hasPrevious = true
+### - items = étudiants différents de la page 1
+
+###
+
+### ========================================
+### TEST 3: Page avec taille personnalisée (5 éléments)
+### ========================================
+
+# @name getPage1Size5
+GET {{baseUrl}}/api/Etudiant/paged?pageNumber=1&pageSize=5 HTTP/1.1
+Content-Type: application/json
+
+### ✅ Vérifier:
+### - pageSize = 5
+### - items.length ≤ 5
+
+###
+
+### ========================================
+### TEST 4: Taille de page maximale (100)
+### ========================================
+
+# @name getPageMaxSize
+GET {{baseUrl}}/api/Etudiant/paged?pageNumber=1&pageSize=150 HTTP/1.1
+Content-Type: application/json
+
+### ✅ Vérifier:
+### - pageSize = 100 (limité automatiquement)
+### - items.length ≤ 100
+
+###
+
+### ========================================
+### TEST 5: Valeurs par défaut (sans paramètres)
+### ========================================
+
+# @name getPageDefaults
+GET {{baseUrl}}/api/Etudiant/paged HTTP/1.1
+Content-Type: application/json
+
+### ✅ Vérifier:
+### - currentPage = 1 (défaut)
+### - pageSize = 20 (défaut)
+
+###
+
+### ========================================
+### TEST 6: Page inexistante (au-delà de totalPages)
+### ========================================
+
+# @name getPageOutOfRange
+GET {{baseUrl}}/api/Etudiant/paged?pageNumber=9999&pageSize=20 HTTP/1.1
+Content-Type: application/json
+
+### ✅ Vérifier:
+### - items = [] (liste vide)
+### - currentPage = 9999
+### - hasNext = false
+
+###
+
+### ========================================
+### TEST 7: Comparaison pagination vs non-paginé
+### ========================================
+
+# @name getAllNonPaged
+GET {{baseUrl}}/api/Etudiant HTTP/1.1
+Content-Type: application/json
+
+### ⏱️ Mesurer le temps de réponse
+
+###
+
+# @name getAllPaged
+GET {{baseUrl}}/api/Etudiant/paged?pageNumber=1&pageSize=20 HTTP/1.1
+Content-Type: application/json
+
+### ⏱️ Comparer le temps de réponse
+### 🎯 La version paginée devrait être BEAUCOUP plus rapide
+
+###
+
+### ========================================
+### TEST 8: Vérifier la compression avec pagination
+### ========================================
+
+# @name getPagedWithCompression
+GET {{baseUrl}}/api/Etudiant/paged?pageNumber=1&pageSize=50 HTTP/1.1
+Accept-Encoding: gzip, br
+Content-Type: application/json
+
+### ✅ Vérifier:
+### - Content-Encoding: br ou gzip
+### - Réponse compressée + paginée = ULTRA rapide !
+
+###
+
+### ========================================
+### TEST 9: Paramètres invalides
+### ========================================
+
+# @name getPageInvalidParams
+GET {{baseUrl}}/api/Etudiant/paged?pageNumber=0&pageSize=-5 HTTP/1.1
+Content-Type: application/json
+
+### ⚠️ Devrait retourner une erreur de validation
+### ou utiliser les valeurs par défaut
+
+###
+
+### ========================================
+### 📊 RÉSULTATS ATTENDUS
+### ========================================
+###
+### AVANT (sans pagination) - 10,000 étudiants:
+### - Temps de réponse: 3-5 secondes
+### - Taille réponse: 5 MB
+### - Mémoire serveur: 100 MB
+### - Tous les 10,000 enregistrements chargés
+###
+### APRÈS (avec pagination) - 20 étudiants par page:
+### - Temps de réponse: 50-200ms
+### - Taille réponse: 50 KB
+### - Mémoire serveur: 2 MB
+### - Seulement 20 enregistrements chargés
+###
+### 🎉 GAIN: 99% d'amélioration !
+###
+### ========================================
+

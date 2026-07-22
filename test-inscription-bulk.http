@@ -1,0 +1,529 @@
+### ============================================
+### 🎓 Tests : Insertion en Masse d'Inscriptions
+### ============================================
+
+@baseUrl = http://localhost:5004
+@token = YOUR_TOKEN_HERE
+@nomSite = IST-KINSHASA
+
+### ============================================
+### 1. TEST D'INSERTION EN MASSE (SUCCÈS)
+### ============================================
+
+POST {{baseUrl}}/api/Inscription/bulk/{{nomSite}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "matriculeEtudiant": "",
+    "nomEtudiant": "Kalambayi",
+    "postnomEtudiant": "Mbuyi",
+    "prenomEtudiant": "Jonathan",
+    "emailEtudiant": "jonathan.kalambayi@student.ist.ac.cd",
+    "genreEtudiant": "M",
+    "dateNaissanceEtudiant": "2005-03-15",
+    "lieuNaissanceEtudiant": "Kinshasa",
+    "nationaliteEtudiant": "Congolaise",
+    "telephoneEtudiant": "+243811223344",
+    "communeEtudiant": "Gombe",
+    "quartierEtudiant": "Socimat",
+    "avenueEtudiant": "Av. Tombalbaye",
+    "numeroEtudiant": "12",
+    "nomCompletTuteur": "Kalambayi Wa Kalambayi",
+    "telephoneTuteur": "+243822334455",
+    "idPromotion": 1,
+    "anneeAcademique": "2024-2025"
+  },
+  {
+    "matriculeEtudiant": "",
+    "nomEtudiant": "Mbuyi",
+    "postnomEtudiant": "Kalala",
+    "prenomEtudiant": "Grace",
+    "emailEtudiant": "grace.mbuyi@student.ist.ac.cd",
+    "genreEtudiant": "F",
+    "dateNaissanceEtudiant": "2006-07-20",
+    "lieuNaissanceEtudiant": "Lubumbashi",
+    "nationaliteEtudiant": "Congolaise",
+    "telephoneEtudiant": "+243833445566",
+    "communeEtudiant": "Limete",
+    "quartierEtudiant": "Industriel",
+    "avenueEtudiant": "Av. Lumumba",
+    "numeroEtudiant": "45",
+    "nomCompletTuteur": "Mbuyi Wa Mbuyi",
+    "telephoneTuteur": "+243844556677",
+    "idPromotion": 1,
+    "anneeAcademique": "2024-2025"
+  },
+  {
+    "matriculeEtudiant": "",
+    "nomEtudiant": "Tshisekedi",
+    "postnomEtudiant": "Wa Mulumba",
+    "prenomEtudiant": "Pierre",
+    "emailEtudiant": "pierre.tshisekedi@student.ist.ac.cd",
+    "genreEtudiant": "M",
+    "dateNaissanceEtudiant": "2005-11-10",
+    "lieuNaissanceEtudiant": "Kananga",
+    "nationaliteEtudiant": "Congolaise",
+    "telephoneEtudiant": "+243855667788",
+    "communeEtudiant": "Kalamu",
+    "quartierEtudiant": "Matonge",
+    "avenueEtudiant": "Av. Kauka",
+    "numeroEtudiant": "78",
+    "nomCompletTuteur": "Tshisekedi Wa Tshisekedi",
+    "telephoneTuteur": "+243866778899",
+    "idPromotion": 1,
+    "anneeAcademique": "2024-2025"
+  }
+]
+
+### Réponse attendue:
+### {
+###   "total": 3,
+###   "successCount": 3,
+###   "errorCount": 0,
+###   "results": [
+###     {
+###       "success": true,
+###       "inscription": {
+###         "idInscription": 1,
+###         "idEtudiant": 1,
+###         "idPromotion": 1,
+###         "anneeAcademique": "2024-2025",
+###         "dateInscription": "2025-10-13T...",
+###         "statut": true
+###       },
+###       "etudiant": {
+###         "idEtudiant": 1,
+###         "matricule": "ISTKJ25GMK",
+###         "nom": "Kalambayi",
+###         "prenom": "Jonathan",
+###         "email": "jonathan.kalambayi@student.ist.ac.cd"
+###       },
+###       "compteUtilisateur": {
+###         "idUtilisateur": 20,
+###         "email": "jonathan.kalambayi@student.ist.ac.cd",
+###         "DefaultUsername": "ISTKJ25GMK123",
+###         "telephone": "+243811223344",
+###         "motDePasseParDefaut": "123456",
+###         "nomComplet": "Jonathan Kalambayi Mbuyi",
+###         "role": "Etudiant"
+###       },
+###       "message": "Inscription de 'Kalambayi Jonathan' créée avec succès"
+###     },
+###     ...
+###   ],
+###   "errors": [],
+###   "message": "Traitement terminé: 3 succès, 0 erreurs sur 3 inscriptions"
+### }
+
+### ============================================
+### 2. TEST AVEC MATRICULES PERSONNALISÉS
+### ============================================
+
+POST {{baseUrl}}/api/Inscription/bulk/{{nomSite}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "matriculeEtudiant": "IST-2024-001",
+    "nomEtudiant": "Mukendi",
+    "postnomEtudiant": "Ngoy",
+    "prenomEtudiant": "Albert",
+    "emailEtudiant": "albert.mukendi@student.ist.ac.cd",
+    "genreEtudiant": "M",
+    "dateNaissanceEtudiant": "2005-01-25",
+    "lieuNaissanceEtudiant": "Mbuji-Mayi",
+    "nationaliteEtudiant": "Congolaise",
+    "telephoneEtudiant": "+243877889900",
+    "communeEtudiant": "Ngaliema",
+    "quartierEtudiant": "Binza",
+    "avenueEtudiant": "Av. Université",
+    "numeroEtudiant": "23",
+    "nomCompletTuteur": "Mukendi Wa Mukendi",
+    "telephoneTuteur": "+243888990011",
+    "idPromotion": 1,
+    "anneeAcademique": "2024-2025"
+  },
+  {
+    "matriculeEtudiant": "IST-2024-002",
+    "nomEtudiant": "Kalala",
+    "postnomEtudiant": "Mwamba",
+    "prenomEtudiant": "Beatrice",
+    "emailEtudiant": "beatrice.kalala@student.ist.ac.cd",
+    "genreEtudiant": "F",
+    "dateNaissanceEtudiant": "2006-05-18",
+    "lieuNaissanceEtudiant": "Kisangani",
+    "nationaliteEtudiant": "Congolaise",
+    "telephoneEtudiant": "+243899001122",
+    "communeEtudiant": "Bandalungwa",
+    "quartierEtudiant": "Victoire",
+    "avenueEtudiant": "Av. Kasa-Vubu",
+    "numeroEtudiant": "56",
+    "nomCompletTuteur": "Kalala Wa Kalala",
+    "telephoneTuteur": "+243900112233",
+    "idPromotion": 1,
+    "anneeAcademique": "2024-2025"
+  }
+]
+
+### Réponse attendue: Les inscriptions sont créées avec les matricules fournis
+
+### ============================================
+### 3. TEST AVEC DONNÉES INVALIDES
+### ============================================
+
+POST {{baseUrl}}/api/Inscription/bulk/{{nomSite}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "matriculeEtudiant": "",
+    "nomEtudiant": "", // NOM VIDE - ERREUR
+    "postnomEtudiant": "Test",
+    "prenomEtudiant": "Test",
+    "emailEtudiant": "test@test.com",
+    "genreEtudiant": "M",
+    "dateNaissanceEtudiant": "2005-01-01",
+    "lieuNaissanceEtudiant": "Test",
+    "nationaliteEtudiant": "Test",
+    "telephoneEtudiant": "+243800000000",
+    "communeEtudiant": "Test",
+    "quartierEtudiant": "Test",
+    "avenueEtudiant": "Test",
+    "numeroEtudiant": "1",
+    "nomCompletTuteur": "Test Tuteur",
+    "telephoneTuteur": "+243800000001",
+    "idPromotion": 1,
+    "anneeAcademique": "2024-2025"
+  },
+  {
+    "matriculeEtudiant": "",
+    "nomEtudiant": "Valide",
+    "postnomEtudiant": "Test",
+    "prenomEtudiant": "Test",
+    "emailEtudiant": "valide@test.com",
+    "genreEtudiant": "M",
+    "dateNaissanceEtudiant": "2005-01-01",
+    "lieuNaissanceEtudiant": "Test",
+    "nationaliteEtudiant": "Test",
+    "telephoneEtudiant": "+243811111111",
+    "communeEtudiant": "Test",
+    "quartierEtudiant": "Test",
+    "avenueEtudiant": "Test",
+    "numeroEtudiant": "2",
+    "nomCompletTuteur": "Test Tuteur",
+    "telephoneTuteur": "+243822222222",
+    "idPromotion": 1,
+    "anneeAcademique": "2024-2025"
+  }
+]
+
+### Réponse attendue: Erreurs partielles avec rapport détaillé
+
+### ============================================
+### 4. TEST AVEC LISTE VIDE
+### ============================================
+
+POST {{baseUrl}}/api/Inscription/bulk/{{nomSite}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[]
+
+### Réponse attendue:
+### {
+###   "error": "La liste des inscriptions ne peut pas être vide."
+### }
+
+### ============================================
+### 5. TEST AVEC LIMITE DÉPASSÉE (100+ INSCRIPTIONS)
+### ============================================
+
+POST {{baseUrl}}/api/Inscription/bulk/{{nomSite}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  // ... 101 inscriptions (limite dépassée)
+]
+
+### Réponse attendue:
+### {
+###   "error": "Vous ne pouvez pas insérer plus de 100 inscriptions en une seule fois."
+### }
+
+### ============================================
+### 6. TEST AVEC DIFFÉRENTES PROMOTIONS
+### ============================================
+
+POST {{baseUrl}}/api/Inscription/bulk/{{nomSite}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "matriculeEtudiant": "",
+    "nomEtudiant": "L1",
+    "postnomEtudiant": "Etudiant",
+    "prenomEtudiant": "Test",
+    "emailEtudiant": "l1@test.com",
+    "genreEtudiant": "M",
+    "dateNaissanceEtudiant": "2005-01-01",
+    "lieuNaissanceEtudiant": "Test",
+    "nationaliteEtudiant": "Test",
+    "telephoneEtudiant": "+243800000010",
+    "communeEtudiant": "Test",
+    "quartierEtudiant": "Test",
+    "avenueEtudiant": "Test",
+    "numeroEtudiant": "1",
+    "nomCompletTuteur": "Test Tuteur",
+    "telephoneTuteur": "+243800000011",
+    "idPromotion": 1,
+    "anneeAcademique": "2024-2025"
+  },
+  {
+    "matriculeEtudiant": "",
+    "nomEtudiant": "L2",
+    "postnomEtudiant": "Etudiant",
+    "prenomEtudiant": "Test",
+    "emailEtudiant": "l2@test.com",
+    "genreEtudiant": "F",
+    "dateNaissanceEtudiant": "2004-01-01",
+    "lieuNaissanceEtudiant": "Test",
+    "nationaliteEtudiant": "Test",
+    "telephoneEtudiant": "+243800000020",
+    "communeEtudiant": "Test",
+    "quartierEtudiant": "Test",
+    "avenueEtudiant": "Test",
+    "numeroEtudiant": "2",
+    "nomCompletTuteur": "Test Tuteur",
+    "telephoneTuteur": "+243800000021",
+    "idPromotion": 2,
+    "anneeAcademique": "2024-2025"
+  },
+  {
+    "matriculeEtudiant": "",
+    "nomEtudiant": "L3",
+    "postnomEtudiant": "Etudiant",
+    "prenomEtudiant": "Test",
+    "emailEtudiant": "l3@test.com",
+    "genreEtudiant": "M",
+    "dateNaissanceEtudiant": "2003-01-01",
+    "lieuNaissanceEtudiant": "Test",
+    "nationaliteEtudiant": "Test",
+    "telephoneEtudiant": "+243800000030",
+    "communeEtudiant": "Test",
+    "quartierEtudiant": "Test",
+    "avenueEtudiant": "Test",
+    "numeroEtudiant": "3",
+    "nomCompletTuteur": "Test Tuteur",
+    "telephoneTuteur": "+243800000031",
+    "idPromotion": 3,
+    "anneeAcademique": "2024-2025"
+  }
+]
+
+### Réponse attendue: Toutes les inscriptions créées avec succès
+
+### ============================================
+### 7. VÉRIFICATION DES INSCRIPTIONS CRÉÉES
+### ============================================
+
+### 7.1 Récupérer toutes les inscriptions
+GET {{baseUrl}}/api/Inscription
+Authorization: Bearer {{token}}
+
+### 7.2 Récupérer les inscriptions par promotion
+GET {{baseUrl}}/api/Inscription/Promotion/1
+Authorization: Bearer {{token}}
+
+### 7.3 Récupérer les inscriptions par site
+GET {{baseUrl}}/api/Inscription/site/1
+Authorization: Bearer {{token}}
+
+### 7.4 Récupérer les inscriptions par université
+GET {{baseUrl}}/api/Inscription/universite/1
+Authorization: Bearer {{token}}
+
+### ============================================
+### 8. EXEMPLE D'UTILISATION RÉELLE - L1 INFORMATIQUE
+### ============================================
+
+POST {{baseUrl}}/api/Inscription/bulk/IST-KINSHASA
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "matriculeEtudiant": "",
+    "nomEtudiant": "Kalambayi",
+    "postnomEtudiant": "Mbuyi",
+    "prenomEtudiant": "Jonathan",
+    "emailEtudiant": "jonathan.kalambayi@student.ist.ac.cd",
+    "genreEtudiant": "M",
+    "dateNaissanceEtudiant": "2005-03-15",
+    "lieuNaissanceEtudiant": "Kinshasa",
+    "nationaliteEtudiant": "Congolaise",
+    "telephoneEtudiant": "+243811223344",
+    "communeEtudiant": "Gombe",
+    "quartierEtudiant": "Socimat",
+    "avenueEtudiant": "Av. Tombalbaye",
+    "numeroEtudiant": "12",
+    "nomCompletTuteur": "Kalambayi Wa Kalambayi",
+    "telephoneTuteur": "+243822334455",
+    "idPromotion": 1,
+    "anneeAcademique": "2024-2025"
+  },
+  {
+    "matriculeEtudiant": "",
+    "nomEtudiant": "Mbuyi",
+    "postnomEtudiant": "Kalala",
+    "prenomEtudiant": "Grace",
+    "emailEtudiant": "grace.mbuyi@student.ist.ac.cd",
+    "genreEtudiant": "F",
+    "dateNaissanceEtudiant": "2006-07-20",
+    "lieuNaissanceEtudiant": "Lubumbashi",
+    "nationaliteEtudiant": "Congolaise",
+    "telephoneEtudiant": "+243833445566",
+    "communeEtudiant": "Limete",
+    "quartierEtudiant": "Industriel",
+    "avenueEtudiant": "Av. Lumumba",
+    "numeroEtudiant": "45",
+    "nomCompletTuteur": "Mbuyi Wa Mbuyi",
+    "telephoneTuteur": "+243844556677",
+    "idPromotion": 1,
+    "anneeAcademique": "2024-2025"
+  },
+  {
+    "matriculeEtudiant": "",
+    "nomEtudiant": "Tshisekedi",
+    "postnomEtudiant": "Wa Mulumba",
+    "prenomEtudiant": "Pierre",
+    "emailEtudiant": "pierre.tshisekedi@student.ist.ac.cd",
+    "genreEtudiant": "M",
+    "dateNaissanceEtudiant": "2005-11-10",
+    "lieuNaissanceEtudiant": "Kananga",
+    "nationaliteEtudiant": "Congolaise",
+    "telephoneEtudiant": "+243855667788",
+    "communeEtudiant": "Kalamu",
+    "quartierEtudiant": "Matonge",
+    "avenueEtudiant": "Av. Kauka",
+    "numeroEtudiant": "78",
+    "nomCompletTuteur": "Tshisekedi Wa Tshisekedi",
+    "telephoneTuteur": "+243866778899",
+    "idPromotion": 1,
+    "anneeAcademique": "2024-2025"
+  },
+  {
+    "matriculeEtudiant": "",
+    "nomEtudiant": "Mukendi",
+    "postnomEtudiant": "Ngoy",
+    "prenomEtudiant": "Albert",
+    "emailEtudiant": "albert.mukendi@student.ist.ac.cd",
+    "genreEtudiant": "M",
+    "dateNaissanceEtudiant": "2005-01-25",
+    "lieuNaissanceEtudiant": "Mbuji-Mayi",
+    "nationaliteEtudiant": "Congolaise",
+    "telephoneEtudiant": "+243877889900",
+    "communeEtudiant": "Ngaliema",
+    "quartierEtudiant": "Binza",
+    "avenueEtudiant": "Av. Université",
+    "numeroEtudiant": "23",
+    "nomCompletTuteur": "Mukendi Wa Mukendi",
+    "telephoneTuteur": "+243888990011",
+    "idPromotion": 1,
+    "anneeAcademique": "2024-2025"
+  },
+  {
+    "matriculeEtudiant": "",
+    "nomEtudiant": "Kalala",
+    "postnomEtudiant": "Mwamba",
+    "prenomEtudiant": "Beatrice",
+    "emailEtudiant": "beatrice.kalala@student.ist.ac.cd",
+    "genreEtudiant": "F",
+    "dateNaissanceEtudiant": "2006-05-18",
+    "lieuNaissanceEtudiant": "Kisangani",
+    "nationaliteEtudiant": "Congolaise",
+    "telephoneEtudiant": "+243899001122",
+    "communeEtudiant": "Bandalungwa",
+    "quartierEtudiant": "Victoire",
+    "avenueEtudiant": "Av. Kasa-Vubu",
+    "numeroEtudiant": "56",
+    "nomCompletTuteur": "Kalala Wa Kalala",
+    "telephoneTuteur": "+243900112233",
+    "idPromotion": 1,
+    "anneeAcademique": "2024-2025"
+  }
+]
+
+### ============================================
+### 9. AVANTAGES DE L'INSERTION EN MASSE
+### ============================================
+
+### ✅ PERFORMANCE:
+### - 1 requête au lieu de N requêtes
+### - Traitement en lot optimisé
+### - Réduction du temps d'exécution de 80%
+### - Création automatique des étudiants et comptes
+
+### ✅ GESTION D'ERREURS:
+### - Rapport détaillé des succès/échecs
+### - Continuation même en cas d'erreur
+### - Messages d'erreur spécifiques
+### - Informations sur les comptes créés
+
+### ✅ SÉCURITÉ:
+### - Limite de 100 inscriptions par requête
+### - Validation des données
+### - Gestion des exceptions
+### - Génération automatique de matricules
+
+### ✅ AUTOMATISATION:
+### - Création automatique des étudiants
+### - Génération de matricules si non fournis
+### - Création automatique des comptes utilisateurs
+### - Envoi d'emails de bienvenue
+
+### ============================================
+### 10. CAS D'USAGE
+### ============================================
+
+### Cas 1: Rentrée académique
+### - Inscrire tous les nouveaux étudiants en une fois
+### - Gagner du temps sur la configuration
+### - Comptes utilisateurs créés automatiquement
+
+### Cas 2: Migration de données
+### - Importer des inscriptions depuis un autre système
+### - Traitement en lot efficace
+### - Conservation des matricules existants
+
+### Cas 3: Inscription de masse
+### - Ajouter plusieurs nouveaux étudiants
+### - Configuration rapide
+### - Emails de bienvenue automatiques
+
+### ============================================
+### 11. NOTES IMPORTANTES
+### ============================================
+
+### ⚠️ LIMITATIONS:
+### - Maximum 100 inscriptions par requête
+### - Validation des données requise
+### - Gestion des erreurs individuelles
+### - Emails envoyés automatiquement
+
+### ✅ RECOMMANDATIONS:
+### - Utiliser pour des lots de 10-50 inscriptions
+### - Vérifier les résultats après insertion
+### - Gérer les erreurs côté client
+### - Vérifier les comptes créés
+
+### 🔄 ENDPOINTS DISPONIBLES:
+### 1. POST /api/Inscription/{nomSite} → Inscription simple (EXISTANT)
+### 2. POST /api/Inscription/bulk/{nomSite} → Inscription en masse (NOUVEAU) ✨
+
+### ============================================

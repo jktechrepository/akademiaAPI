@@ -1,0 +1,243 @@
+### ===============================================
+### TEST CRÉATION ENSEIGNANT AVEC COMPTE UTILISATEUR AUTOMATIQUE
+### ===============================================
+### 
+### Cette fonctionnalité crée automatiquement un compte utilisateur "Enseignant"
+### lors de la création d'un enseignant, avec la même logique que pour les étudiants.
+###
+### Format Email généré : {matricule}{minute}@akademia.cd
+### Mot de passe par défaut : 123456
+### Rôle : Enseignant
+### Changement forcé à la première connexion
+### ===============================================
+
+@baseUrl = http://localhost:5004
+
+### ===============================================
+### 1. CRÉER UN ENSEIGNANT
+### ===============================================
+### Cela créera automatiquement :
+### - Un enseignant avec son matricule
+### - Un utilisateur Enseignant avec :
+###   * Email : {matricule}{minute}@akademia.cd
+###   * Mot de passe : 123456
+###   * Rôle : Enseignant
+###   * DoitChangerMotDePasse : true
+
+POST {{baseUrl}}/api/Enseignant
+Content-Type: application/json
+
+{
+  "matricule": "ENS2025001",
+  "nom": "KAMANDA",
+  "postnom": "MWILA",
+  "prenom": "Joseph",
+  "genre": "M",
+  "dateNaissance": "1985-05-20T00:00:00",
+  "telephoneEnseignant": "+243821234567",
+  "emailEnseignant": "joseph.kamanda@example.com",
+  "etatCivil": "Marié",
+  "specialite": "Mathématiques",
+  "typeEngagement": "Permanent",
+  "photoUrl": "https://example.com/photo-enseignant.jpg",
+  "idUniversite": 1,
+  
+  "province": "Kinshasa",
+  "ville": "Kinshasa",
+  "commune": "Limete",
+  "quartier": "Industriel",
+  "avenue": "Lumumba",
+  "numero": "50"
+}
+
+### ===============================================
+### RÉPONSE ATTENDUE
+### ===============================================
+### {
+###   "enseignant": {
+###     "idEnseignant": 1,
+###     "matricule": "ENS2025001",
+###     "nom": "KAMANDA",
+###     "prenom": "Joseph",
+###     ...
+###   },
+###   "compteUtilisateur": {
+###     "idUtilisateur": 10,
+###     "email": "ens202500142@akademia.cd",  // 42 = minute actuelle
+###     "telephone": "+243821234567",
+###     "motDePasseParDefaut": "123456",
+###     "nomComplet": "Joseph KAMANDA MWILA",
+###     "role": "Enseignant"
+###   }
+### }
+
+### ===============================================
+### 2. TESTER LA CONNEXION AVEC LE COMPTE CRÉÉ
+### ===============================================
+### ⚠️ IMPORTANT : Remplacez "42" par la minute actuelle au moment de la création
+### Le mot de passe par défaut est : 123456
+
+POST {{baseUrl}}/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "ens202500142@akademia.cd",
+  "motDePasse": "123456"
+}
+
+### ===============================================
+### RÉPONSE AVEC FLAG CHANGEMENT MOT DE PASSE
+### ===============================================
+### {
+###   "utilisateur": { ... },
+###   "doitChangerMotDePasse": true,
+###   "message": "Vous devez changer votre mot de passe avant de continuer..."
+### }
+
+### ===============================================
+### 3. VÉRIFIER L'UTILISATEUR CRÉÉ
+### ===============================================
+
+GET {{baseUrl}}/api/Utilisateur/email/ens202500142@akademia.cd
+
+### ===============================================
+### 4. CHANGER LE MOT DE PASSE (OBLIGATOIRE)
+### ===============================================
+
+POST {{baseUrl}}/api/Utilisateur/changer_mot_de_passe
+Content-Type: application/json
+
+{
+  "idUtilisateur": 10,
+  "ancienMotDePasse": "123456",
+  "nouveauMotDePasse": "MonMotDePasseSecurise123",
+  "confirmerNouveauMotDePasse": "MonMotDePasseSecurise123"
+}
+
+### ===============================================
+### 5. SE RECONNECTER AVEC LE NOUVEAU MOT DE PASSE
+### ===============================================
+### Cette fois, l'utilisateur NE doit PAS être forcé de changer le mot de passe
+
+POST {{baseUrl}}/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "ens202500142@akademia.cd",
+  "motDePasse": "MonMotDePasseSecurise123"
+}
+
+### ===============================================
+### 6. CRÉER UN DEUXIÈME ENSEIGNANT
+### ===============================================
+
+POST {{baseUrl}}/api/Enseignant
+Content-Type: application/json
+
+{
+  "matricule": "ENS2025002",
+  "nom": "MUTOMBO",
+  "postnom": "TSHIENDA",
+  "prenom": "Marie",
+  "genre": "F",
+  "dateNaissance": "1990-03-15T00:00:00",
+  "telephoneEnseignant": "+243899876543",
+  "emailEnseignant": "marie.mutombo@example.com",
+  "etatCivil": "Célibataire",
+  "specialite": "Informatique",
+  "typeEngagement": "Contractuel",
+  "idUniversite": 1,
+  
+  "province": "Kinshasa",
+  "ville": "Kinshasa",
+  "commune": "Gombe",
+  "quartier": "Centre",
+  "avenue": "Victoria",
+  "numero": "12"
+}
+
+### ===============================================
+### 7. RÉCUPÉRER TOUS LES ENSEIGNANTS
+### ===============================================
+
+GET {{baseUrl}}/api/Enseignant
+
+### ===============================================
+### 8. RÉCUPÉRER TOUS LES UTILISATEURS ENSEIGNANTS (RÔLE)
+### ===============================================
+### Vérifier que les utilisateurs ont le rôle "Enseignant" (IdRole = 3)
+
+GET {{baseUrl}}/api/Utilisateur/role/3
+
+### ===============================================
+### 9. RÉCUPÉRER LES ENSEIGNANTS D'UNE UNIVERSITÉ
+### ===============================================
+
+GET {{baseUrl}}/api/Enseignant/universite/1
+
+### ===============================================
+### 10. RÉCUPÉRER LES ENSEIGNANTS PAR SPÉCIALITÉ
+### ===============================================
+
+GET {{baseUrl}}/api/Enseignant/specialite/Mathématiques
+
+### ===============================================
+### 11. RÉCUPÉRER LES ENSEIGNANTS PAR TYPE D'ENGAGEMENT
+### ===============================================
+
+GET {{baseUrl}}/api/Enseignant/typeEngagement/Permanent
+
+### ===============================================
+### NOTES IMPORTANTES
+### ===============================================
+### 
+### 1. Le matricule de l'enseignant est fourni lors de la création
+###    Format recommandé : ENS + Année + Numéro séquentiel
+###    Exemple : ENS2025001
+###
+### 2. L'email est généré comme : {matricule}{minute}@akademia.cd
+###    Exemple : ens202500142@akademia.cd (si minute = 42)
+###    ⚠️ La minute est celle du moment de la création (00-59)
+###
+### 3. Le mot de passe par défaut est SIMPLE : "123456"
+###    ⚠️ L'enseignant DOIT le changer à la première connexion
+###
+### 4. Flag "DoitChangerMotDePasse" :
+###    - Mis à TRUE lors de la création du compte
+###    - Retourné lors de l'authentification si TRUE
+###    - Mis à FALSE après le changement de mot de passe
+###
+### 5. Le compte utilisateur hérite de toutes les informations de l'enseignant :
+###    - Nom, Prénom, PostNom
+###    - Date de naissance
+###    - Genre
+###    - Adresse complète
+###    - Photo (si fournie)
+###    - Téléphone
+###
+### 6. L'utilisateur est automatiquement associé à l'université
+###
+### 7. En cas d'erreur lors de la création du compte, la création de l'enseignant
+###    continue quand même (le compte utilisateur est optionnel)
+###
+### 8. WORKFLOW DE PREMIÈRE CONNEXION :
+###    a) L'enseignant se connecte avec email + "123456"
+###    b) L'API retourne doitChangerMotDePasse: true
+###    c) L'enseignant DOIT changer son mot de passe
+###    d) Après changement, il peut se reconnecter normalement
+###
+### 9. DIFFÉRENCES AVEC LES ÉTUDIANTS :
+###    - Matricule fourni manuellement (pas généré automatiquement)
+###    - Rôle : Enseignant au lieu de Etudiant
+###    - Téléphone : TelephoneEnseignant (propre) au lieu du téléphone tuteur
+###    - EmailEnseignant : email personnel (optionnel, différent du compte système)
+###
+### 10. LOGIQUE IDENTIQUE :
+###     - Email système : {matricule}{minute}@akademia.cd
+###     - Mot de passe : 123456
+###     - Changement forcé : Oui
+###     - Hashage BCrypt : Oui
+###     - Flag DoitChangerMotDePasse : Oui
+###
+### ===============================================
+

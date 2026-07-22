@@ -1,0 +1,219 @@
+### ========================================
+### 🧪 TESTS DES CORRECTIONS FCM
+### ========================================
+### Date: 11 Octobre 2025
+### Objectif: Tester les corrections des problèmes FCM
+
+@baseUrl = https://localhost:7104
+
+### ========================================
+### TEST 1: Authentification avec vraies données device (devrait fonctionner)
+### ========================================
+
+# @name authWithValidDevice
+POST {{baseUrl}}/api/Utilisateur/authentifier HTTP/1.1
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "admin@kansaakademia.cd",
+  "motDePasse": "Super-Admin",
+  "fcmToken": "fcm_token_real_12345_android_device",
+  "deviceType": "Android",
+  "deviceModel": "Samsung Galaxy S21",
+  "osVersion": "Android 13"
+}
+
+### ✅ Réponse attendue:
+### - Authentification réussie
+### - Token FCM enregistré
+### - Log: "✅ Token FCM enregistré pour l'utilisateur X - Device: Android Samsung Galaxy S21"
+
+###
+
+### ========================================
+### TEST 2: Authentification avec données "string" (devrait être rejetée)
+### ========================================
+
+# @name authWithStringData
+POST {{baseUrl}}/api/Utilisateur/authentifier HTTP/1.1
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "admin@kansaakademia.cd",
+  "motDePasse": "Super-Admin",
+  "fcmToken": "string",
+  "deviceType": "string",
+  "deviceModel": "string",
+  "osVersion": "string"
+}
+
+### ✅ Réponse attendue:
+### - Authentification réussie (ne bloque pas l'auth)
+### - Token FCM PAS enregistré
+### - Log: "⚠️ Données device invalides pour l'utilisateur X: FCM Token invalide"
+
+###
+
+### ========================================
+### TEST 3: Authentification sans données device (devrait fonctionner)
+### ========================================
+
+# @name authWithoutDevice
+POST {{baseUrl}}/api/Utilisateur/authentifier HTTP/1.1
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "admin@kansaakademia.cd",
+  "motDePasse": "Super-Admin"
+}
+
+### ✅ Réponse attendue:
+### - Authentification réussie
+### - Aucun token FCM enregistré
+### - Log: "⚠️ Token FCM ou DeviceType manquant/invalide"
+
+###
+
+### ========================================
+### TEST 4: Deux utilisateurs différents, devices différents (devrait créer 2 enregistrements)
+### ========================================
+
+# @name user1Android
+POST {{baseUrl}}/api/Utilisateur/authentifier HTTP/1.1
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "admin@kansaakademia.cd",
+  "motDePasse": "Super-Admin",
+  "fcmToken": "fcm_user1_android_12345",
+  "deviceType": "Android",
+  "deviceModel": "Samsung Galaxy S21",
+  "osVersion": "Android 13"
+}
+
+###
+
+# @name user2IOS
+POST {{baseUrl}}/api/Utilisateur/authentifier HTTP/1.1
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "enseignant@kansaakademia.cd",
+  "motDePasse": "123456",
+  "fcmToken": "fcm_user2_ios_67890",
+  "deviceType": "iOS",
+  "deviceModel": "iPhone 14",
+  "osVersion": "iOS 16"
+}
+
+### ✅ Réponse attendue:
+### - Deux authentifications réussies
+### - Deux enregistrements créés dans UserDevices
+### - IdUtilisateur différents ou DeviceType différents
+
+###
+
+### ========================================
+### TEST 5: Même utilisateur, même type de device (devrait UPDATE)
+### ========================================
+
+# @name sameUserSameDevice
+POST {{baseUrl}}/api/Utilisateur/authentifier HTTP/1.1
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "admin@kansaakademia.cd",
+  "motDePasse": "Super-Admin",
+  "fcmToken": "fcm_user1_android_new_token_99999",
+  "deviceType": "Android",
+  "deviceModel": "Samsung Galaxy S22",
+  "osVersion": "Android 14"
+}
+
+### ✅ Réponse attendue:
+### - Authentification réussie
+### - UPDATE du device existant (même IdUtilisateur + même DeviceType)
+### - Nouveau token FCM mis à jour
+### - DateDerniereUtilisation mise à jour
+
+###
+
+### ========================================
+### TEST 6: Même utilisateur, type de device différent (devrait INSÉRER)
+### ========================================
+
+# @name sameUserDifferentDevice
+POST {{baseUrl}}/api/Utilisateur/authentifier HTTP/1.1
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "admin@kansaakademia.cd",
+  "motDePasse": "Super-Admin",
+  "fcmToken": "fcm_user1_ios_11111",
+  "deviceType": "iOS",
+  "deviceModel": "iPhone 15",
+  "osVersion": "iOS 17"
+}
+
+### ✅ Réponse attendue:
+### - Authentification réussie
+### - INSERT d'un nouveau device (même IdUtilisateur + nouveau DeviceType)
+### - Maintenant l'utilisateur a 2 devices: Android + iOS
+
+###
+
+### ========================================
+### TEST 7: Vérifier les enregistrements dans la base
+### ========================================
+
+# @name getAllUserDevices
+GET {{baseUrl}}/api/UserDevice HTTP/1.1
+Content-Type: application/json
+
+### ✅ Réponse attendue:
+### - Liste des UserDevices avec vraies données
+### - Plus de valeurs "string" par défaut
+### - Plusieurs enregistrements pour différents utilisateurs/devices
+
+###
+
+### ========================================
+### TEST 8: Authentification avec données partielles
+### ========================================
+
+# @name authPartialData
+POST {{baseUrl}}/api/Utilisateur/authentifier HTTP/1.1
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "admin@kansaakademia.cd",
+  "motDePasse": "Super-Admin",
+  "fcmToken": "fcm_partial_data_22222",
+  "deviceType": "Web",
+  "deviceModel": null,
+  "osVersion": null
+}
+
+### ✅ Réponse attendue:
+### - Authentification réussie
+### - Device enregistré avec DeviceModel = "Unknown", OsVersion = "Unknown"
+
+###
+
+### ========================================
+### 📊 RÉSULTATS ATTENDUS
+### ========================================
+###
+### AVANT (problèmes):
+### ❌ Valeurs "string" dans la base
+### ❌ Update au lieu d'insert pour différents users/devices
+### ❌ Pas de validation des données
+###
+### APRÈS (corrections):
+### ✅ Validation des données (rejet des "string")
+### ✅ Insertion correcte par UserId + DeviceType
+### ✅ Logs informatifs pour debugging
+### ✅ Gestion d'erreur sans bloquer l'authentification
+### ✅ Support multi-device par utilisateur
+###
+### ========================================

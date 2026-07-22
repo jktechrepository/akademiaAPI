@@ -1,0 +1,313 @@
+### 🔐 TEST COMPLET DES AUTORISATIONS PAR RÔLE
+### Date: 11 Octobre 2025
+### Objectif: Tester tous les niveaux d'autorisation
+
+@baseUrl = https://localhost:7104
+@accessToken = YOUR_JWT_TOKEN_HERE
+
+### ========================================
+### 1. AUTHENTIFICATION - OBTENIR LE TOKEN
+### ========================================
+
+# Test Super-Admin
+POST {{baseUrl}}/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "email": "superadmin@kansaakademia.cd",
+  "motDePasse": "Super-Admin"
+}
+
+### ========================================
+### 2. TEST DES RÔLES AJOUTÉS
+### ========================================
+
+# Vérifier que les nouveaux rôles sont présents
+GET {{baseUrl}}/api/Role
+Authorization: Bearer {{accessToken}}
+
+### ========================================
+### 3. TEST AUTORISATION SUPER-ADMIN
+### ========================================
+
+# Super-Admin peut tout faire
+GET {{baseUrl}}/api/Universite
+Authorization: Bearer {{accessToken}}
+
+POST {{baseUrl}}/api/Universite
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "nomUniversite": "Test University",
+  "logo": "test-logo.png",
+  "contacts": "test@university.cd"
+}
+
+GET {{baseUrl}}/api/Etudiant
+Authorization: Bearer {{accessToken}}
+
+GET {{baseUrl}}/api/Role
+Authorization: Bearer {{accessToken}}
+
+### ========================================
+### 4. TEST AUTORISATION ADMIN
+### ========================================
+
+# Authentification Admin
+POST {{baseUrl}}/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "email": "admin@kansaakademia.cd",
+  "motDePasse": "Admin"
+}
+
+# Admin peut lire son université
+GET {{baseUrl}}/api/Universite
+Authorization: Bearer {{accessToken}}
+
+# Admin peut créer des étudiants dans son université
+POST {{baseUrl}}/api/Etudiant
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "matricule": "ETU001",
+  "nom": "Test",
+  "postnom": "Student",
+  "prenom": "Admin",
+  "genre": "M",
+  "dateNaissance": "2000-01-01",
+  "lieuNaissance": "Kinshasa",
+  "nationalite": "Congolais",
+  "idPromotion": 1
+}
+
+### ========================================
+### 5. TEST AUTORISATION PERSONNEL
+### ========================================
+
+# Authentification Personnel (à créer)
+POST {{baseUrl}}/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "email": "personnel@kansaakademia.cd",
+  "motDePasse": "Personnel123"
+}
+
+# Personnel peut lire les données de son site
+GET {{baseUrl}}/api/Etudiant
+Authorization: Bearer {{accessToken}}
+
+# Personnel ne peut pas créer (devrait échouer)
+POST {{baseUrl}}/api/Etudiant
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "matricule": "ETU002",
+  "nom": "Test",
+  "postnom": "Student",
+  "prenom": "Personnel",
+  "genre": "M",
+  "dateNaissance": "2000-01-01",
+  "lieuNaissance": "Kinshasa",
+  "nationalite": "Congolais",
+  "idPromotion": 1
+}
+
+### ========================================
+### 6. TEST AUTORISATION ENSEIGNANT
+### ========================================
+
+# Authentification Enseignant
+POST {{baseUrl}}/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "email": "enseignant@kansaakademia.cd",
+  "motDePasse": "Enseignant123"
+}
+
+# Enseignant peut lire ses cours
+GET {{baseUrl}}/api/Cours
+Authorization: Bearer {{accessToken}}
+
+# Enseignant peut gérer les notes de ses cours
+GET {{baseUrl}}/api/Note
+Authorization: Bearer {{accessToken}}
+
+# Enseignant ne peut pas créer des étudiants (devrait échouer)
+POST {{baseUrl}}/api/Etudiant
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "matricule": "ETU003",
+  "nom": "Test",
+  "postnom": "Student",
+  "prenom": "Enseignant",
+  "genre": "M",
+  "dateNaissance": "2000-01-01",
+  "lieuNaissance": "Kinshasa",
+  "nationalite": "Congolais",
+  "idPromotion": 1
+}
+
+### ========================================
+### 7. TEST AUTORISATION CP (CHEF DE PROMOTION)
+### ========================================
+
+# Authentification CP
+POST {{baseUrl}}/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "email": "cp@kansaakademia.cd",
+  "motDePasse": "CP123"
+}
+
+# CP peut lire les étudiants de sa promotion
+GET {{baseUrl}}/api/Etudiant
+Authorization: Bearer {{accessToken}}
+
+# CP peut lire les notes de sa promotion
+GET {{baseUrl}}/api/Note
+Authorization: Bearer {{accessToken}}
+
+# CP ne peut pas créer des étudiants (devrait échouer)
+POST {{baseUrl}}/api/Etudiant
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "matricule": "ETU004",
+  "nom": "Test",
+  "postnom": "Student",
+  "prenom": "CP",
+  "genre": "M",
+  "dateNaissance": "2000-01-01",
+  "lieuNaissance": "Kinshasa",
+  "nationalite": "Congolais",
+  "idPromotion": 1
+}
+
+### ========================================
+### 8. TEST AUTORISATION ÉTUDIANT
+### ========================================
+
+# Authentification Étudiant
+POST {{baseUrl}}/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "email": "etudiant@kansaakademia.cd",
+  "motDePasse": "Etudiant123"
+}
+
+# Étudiant peut lire ses propres informations
+GET {{baseUrl}}/api/Etudiant
+Authorization: Bearer {{accessToken}}
+
+# Étudiant peut lire ses notes
+GET {{baseUrl}}/api/Note
+Authorization: Bearer {{accessToken}}
+
+# Étudiant ne peut pas créer des étudiants (devrait échouer)
+POST {{baseUrl}}/api/Etudiant
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "matricule": "ETU005",
+  "nom": "Test",
+  "postnom": "Student",
+  "prenom": "Etudiant",
+  "genre": "M",
+  "dateNaissance": "2000-01-01",
+  "lieuNaissance": "Kinshasa",
+  "nationalite": "Congolais",
+  "idPromotion": 1
+}
+
+### ========================================
+### 9. TEST AUTORISATION PARENT
+### ========================================
+
+# Authentification Parent
+POST {{baseUrl}}/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "email": "parent@kansaakademia.cd",
+  "motDePasse": "Parent123"
+}
+
+# Parent peut lire les informations de ses enfants
+GET {{baseUrl}}/api/Etudiant
+Authorization: Bearer {{accessToken}}
+
+# Parent peut lire les notes de ses enfants
+GET {{baseUrl}}/api/Note
+Authorization: Bearer {{accessToken}}
+
+# Parent ne peut pas créer des étudiants (devrait échouer)
+POST {{baseUrl}}/api/Etudiant
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "matricule": "ETU006",
+  "nom": "Test",
+  "postnom": "Student",
+  "prenom": "Parent",
+  "genre": "M",
+  "dateNaissance": "2000-01-01",
+  "lieuNaissance": "Kinshasa",
+  "nationalite": "Congolais",
+  "idPromotion": 1
+}
+
+### ========================================
+### 10. TEST ACCÈS NON AUTORISÉ
+### ========================================
+
+# Test sans token (devrait échouer)
+GET {{baseUrl}}/api/Universite
+
+# Test avec token invalide (devrait échouer)
+GET {{baseUrl}}/api/Universite
+Authorization: Bearer invalid_token
+
+### ========================================
+### 11. TEST ENDPOINTS PUBLICS
+### ========================================
+
+# Ces endpoints doivent être accessibles sans token
+GET {{baseUrl}}/health
+
+GET {{baseUrl}}/api/Metrics
+
+### ========================================
+### NOTES D'UTILISATION
+### ========================================
+
+# 1. Remplacez {{accessToken}} par le token JWT obtenu lors de l'authentification
+# 2. Testez chaque rôle individuellement
+# 3. Vérifiez que les réponses correspondent aux permissions attendues
+# 4. Les tests "devrait échouer" doivent retourner 403 Forbidden
+# 5. Les endpoints publics doivent retourner 200 OK sans token
+
+### ========================================
+### MATRICE DES AUTORISATIONS ATTENDUES
+### ========================================
+
+# Super-Admin: Tous les accès (200 OK)
+# Admin: Lecture université + CRUD dans son université (200 OK)
+# Personnel: Lecture seule dans son site (200 OK pour GET, 403 pour POST)
+# Enseignant: Lecture + gestion notes de ses cours (200 OK pour GET/POST Note, 403 pour POST Etudiant)
+# CP: Lecture dans sa promotion (200 OK pour GET, 403 pour POST)
+# Etudiant: Lecture de ses données (200 OK pour GET ses données, 403 pour POST)
+# Parent: Lecture des données de ses enfants (200 OK pour GET, 403 pour POST)

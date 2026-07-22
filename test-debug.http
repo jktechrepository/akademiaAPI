@@ -1,0 +1,17 @@
+### Test de débogage de l'Eager Loading
+### Utilisez cet endpoint pour diagnostiquer le problème
+
+### Test avec l'utilisateur ID 19
+GET https://localhost:7104/api/Utilisateur/debug/19
+
+### Test avec l'utilisateur ID 1 (Super-Admin)
+GET https://localhost:7104/api/Utilisateur/debug/1
+
+### Test avec l'utilisateur ID 2
+GET https://localhost:7104/api/Utilisateur/debug/2
+
+### Test normal pour comparaison
+GET https://localhost:7104/api/Utilisateur/19
+
+### Test de tous les utilisateurs
+GET https://localhost:7104/api/Utilisateur

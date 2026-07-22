@@ -1,0 +1,220 @@
+### 🧪 TESTS D'ENVOI D'EMAIL LORS DE LA CRÉATION D'UTILISATEURS
+### Date: 12 Octobre 2025
+### Description: Tests de la nouvelle fonctionnalité d'envoi d'email automatique
+
+@baseUrl = https://localhost:7104
+@token = YOUR_JWT_TOKEN_HERE
+
+###############################################################################
+# 🏛️ TEST 1: CRÉATION D'UNIVERSITÉ (Admin)
+###############################################################################
+
+### 1.1 - Créer une université avec email de contact
+POST {{baseUrl}}/api/Universite
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nomUniversite": "Université Test Email",
+  "description": "Université de test pour l'envoi d'email",
+  "emailContact": "admin.test@example.com",
+  "telephone": "+243900000001",
+  "siteWeb": "https://test-universite.cd",
+  "statut": true
+}
+
+### ✅ Résultat attendu:
+# - Université créée avec succès
+# - Compte Admin créé automatiquement
+# - Email envoyé à admin.test@example.com avec:
+#   - Username: adminX (X = ID université)
+#   - Mot de passe: Admin123
+#   - Rôle: Admin
+
+###############################################################################
+# 👨‍🏫 TEST 2: CRÉATION D'ENSEIGNANT
+###############################################################################
+
+### 2.1 - Créer un enseignant avec email
+POST {{baseUrl}}/api/Enseignant
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "matricule": "ENS2025TEST001",
+  "nom": "Dupont",
+  "postnom": "Martin",
+  "prenom": "Jean",
+  "genre": "M",
+  "dateNaissance": "1985-05-15",
+  "telephoneEnseignant": "+243900000002",
+  "emailEnseignant": "jean.dupont@example.com",
+  "etatCivil": "Marié",
+  "specialite": "Mathématiques",
+  "typeEngagement": "Permanant",
+  "idUniversite": 1,
+  "province": "Kinshasa",
+  "ville": "Kinshasa",
+  "commune": "Ngaliema",
+  "statut": true
+}
+
+### ✅ Résultat attendu:
+# - Enseignant créé avec succès
+# - Compte Enseignant créé automatiquement
+# - Email envoyé à jean.dupont@example.com avec:
+#   - Username: ens2025test001XXX (XXX = 3 chiffres aléatoires)
+#   - Mot de passe: 123456
+#   - Rôle: Enseignant
+
+###############################################################################
+# 🎓 TEST 3: CRÉATION D'ÉTUDIANT (via Inscription)
+###############################################################################
+
+### 3.1 - Créer une inscription avec email étudiant
+POST {{baseUrl}}/api/Inscription/create
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "idSite": 1,
+  "idPromotion": 1,
+  "idAnneeAccademique": 1,
+  "estNouvelEtudiant": true,
+  "etudiantData": {
+    "matricule": "ETU2025TEST001",
+    "nom": "Mbala",
+    "postnom": "Nkulu",
+    "prenom": "Marie",
+    "emailEtudiant": "marie.mbala@example.com",
+    "genre": "F",
+    "dateNaissance": "2005-08-20",
+    "lieuNaissance": "Kinshasa",
+    "nationalite": "Congolaise",
+    "nomCompletTuteur": "Paul Mbala",
+    "telephoneTuteur": "+243900000003",
+    "province": "Kinshasa",
+    "ville": "Kinshasa",
+    "commune": "Limete",
+    "photoUrl": "",
+    "statut": true
+  }
+}
+
+### ✅ Résultat attendu:
+# - Inscription créée avec succès
+# - Étudiant créé avec succès
+# - Compte Etudiant créé automatiquement
+# - Email envoyé à marie.mbala@example.com avec:
+#   - Username: etu2025test001XXX (XXX = 3 chiffres aléatoires)
+#   - Mot de passe: 123456
+#   - Rôle: Etudiant
+
+###############################################################################
+# 👤 TEST 4: CRÉATION MANUELLE D'UTILISATEUR
+###############################################################################
+
+### 4.1 - Créer un utilisateur manuellement avec email
+POST {{baseUrl}}/api/Utilisateur
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nomUtilisateur": "Kasongo",
+  "postNomUtilisateur": "Mwamba",
+  "prenomUtilisateur": "Patrick",
+  "email": "patrick.kasongo@example.com",
+  "telephone": "+243900000004",
+  "motDePasseHash": "TestPass123",
+  "genre": "M",
+  "dateNaissance": "1990-03-10",
+  "idRole": 2,
+  "idUniversite": 1,
+  "province": "Kinshasa",
+  "ville": "Kinshasa",
+  "commune": "Bandalungwa",
+  "statut": true
+}
+
+### ✅ Résultat attendu:
+# - Utilisateur créé avec succès
+# - DefaultUsername généré automatiquement
+# - Email envoyé à patrick.kasongo@example.com avec:
+#   - Username: généré automatiquement (ex: ABCD2025)
+#   - Mot de passe: TestPass123
+#   - Rôle: selon idRole fourni
+
+###############################################################################
+# 🚫 TEST 5: CRÉATION SANS EMAIL (SMS uniquement)
+###############################################################################
+
+### 5.1 - Créer un enseignant SANS email (pour tester SMS fallback)
+POST {{baseUrl}}/api/Enseignant
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "matricule": "ENS2025TEST002",
+  "nom": "Mukendi",
+  "postnom": "Wa",
+  "prenom": "Joseph",
+  "genre": "M",
+  "dateNaissance": "1988-11-25",
+  "telephoneEnseignant": "+243900000005",
+  "emailEnseignant": null,
+  "etatCivil": "Célibataire",
+  "specialite": "Physique",
+  "typeEngagement": "Contractuel",
+  "idUniversite": 1,
+  "province": "Kinshasa",
+  "ville": "Kinshasa",
+  "commune": "Kasa-Vubu",
+  "statut": true
+}
+
+### ✅ Résultat attendu:
+# - Enseignant créé avec succès
+# - Compte créé avec email vide
+# - Message dans les logs: "⚠️ Aucun email fourni. SMS sera envoyé ultérieurement."
+# - Utilisateur créé quand même (pas d'échec)
+
+###############################################################################
+# 📧 VÉRIFICATION DES EMAILS
+###############################################################################
+
+### Pour vérifier que les emails ont été envoyés:
+# 1. Consulter la boîte de réception des emails de test
+# 2. Vérifier que le format HTML est correct
+# 3. Vérifier que toutes les informations sont présentes:
+#    - Nom complet
+#    - Email
+#    - Username
+#    - Téléphone
+#    - Mot de passe
+#    - Rôle
+#    - Nom de l'université
+# 4. Tester le lien "Se connecter"
+
+###############################################################################
+# 🐛 DEBUG: Vérifier les logs
+###############################################################################
+
+### Si les emails ne sont pas envoyés, vérifier:
+# 1. Les logs de l'application (console ou fichier logs/)
+# 2. Rechercher les messages:
+#    - "📧 Email de bienvenue programmé pour ..."
+#    - "✅ Email de bienvenue envoyé avec succès à ..."
+#    - "⚠️ Échec de l'envoi de l'email à ..."
+# 3. Vérifier les paramètres SMTP dans appsettings.json
+# 4. Vérifier que le compte Gmail autorise les "applications moins sécurisées"
+
+###############################################################################
+# 📊 RÉSUMÉ DES TESTS
+###############################################################################
+
+# ✅ Test 1: Création université avec email → Email Admin envoyé
+# ✅ Test 2: Création enseignant avec email → Email Enseignant envoyé
+# ✅ Test 3: Création étudiant avec email → Email Etudiant envoyé
+# ✅ Test 4: Création manuelle utilisateur → Email envoyé
+# ✅ Test 5: Création sans email → Pas d'email, pas d'erreur (SMS fallback)
+

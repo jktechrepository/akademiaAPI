@@ -1,0 +1,26 @@
+### Test de l'endpoint GET /api/Utilisateur/universite/{idUniversite}
+### Documentation: Récupère tous les utilisateurs d'une université donnée
+
+### 1. Récupérer tous les utilisateurs d'une université (ID 1)
+GET https://localhost:7104/api/Utilisateur/universite/1
+Content-Type: application/json
+
+###
+
+### 2. Récupérer tous les utilisateurs d'une université (ID 2)
+GET https://localhost:7104/api/Utilisateur/universite/2
+Content-Type: application/json
+
+###
+
+### 3. Récupérer tous les utilisateurs d'une université (ID 3)
+GET https://localhost:7104/api/Utilisateur/universite/3
+Content-Type: application/json
+
+###
+
+### 4. Test avec un ID d'université inexistant (ID 9999)
+GET https://localhost:7104/api/Utilisateur/universite/9999
+Content-Type: application/json
+
+###

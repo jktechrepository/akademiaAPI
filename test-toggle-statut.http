@@ -1,0 +1,33 @@
+### Test de l'endpoint ToggleStatut pour Utilisateur
+### Ce fichier teste le basculement du statut d'un utilisateur
+
+### Variables
+@baseUrl = https://localhost:7104/api
+@userId = 19
+
+### 1. Vérifier le statut actuel de l'utilisateur
+GET {{baseUrl}}/Utilisateur/{{userId}}
+
+### 2. Basculement du statut (true → false ou false → true)
+PUT {{baseUrl}}/Utilisateur/toggle-statut/{{userId}}
+
+### 3. Vérifier le nouveau statut
+GET {{baseUrl}}/Utilisateur/{{userId}}
+
+### 4. Basculement inverse pour restaurer l'état initial
+PUT {{baseUrl}}/Utilisateur/toggle-statut/{{userId}}
+
+### 5. Vérification finale
+GET {{baseUrl}}/Utilisateur/{{userId}}
+
+### 6. Test avec un utilisateur inexistant (doit retourner 404)
+PUT {{baseUrl}}/Utilisateur/toggle-statut/99999
+
+### 7. Test avec l'utilisateur Super-Admin
+PUT {{baseUrl}}/Utilisateur/toggle-statut/1
+
+### 8. Vérifier le statut du Super-Admin
+GET {{baseUrl}}/Utilisateur/1
+
+### 9. Restaurer le statut du Super-Admin
+PUT {{baseUrl}}/Utilisateur/toggle-statut/1

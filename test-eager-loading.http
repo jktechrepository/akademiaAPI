@@ -1,0 +1,86 @@
+### Test de l'Eager Loading pour les utilisateurs
+### Ce fichier teste que tous les endpoints retournent les utilisateurs avec leurs relations (Role, Université, Sites)
+
+### Variables
+@baseUrl = http://localhost:5004/api
+@email = superadmin@kansaakademia.cd
+@password = Super-Admin
+
+### 1. Test d'authentification (devrait retourner l'utilisateur avec toutes les relations)
+POST {{baseUrl}}/Utilisateur/Authentificate
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "{{email}}",
+  "motDePasse": "{{password}}"
+}
+
+### 2. Test récupération utilisateur par ID (devrait inclure Role, Université, Sites)
+GET {{baseUrl}}/Utilisateur/1
+
+### 3. Test récupération utilisateur par email (devrait inclure Role, Université, Sites)
+GET {{baseUrl}}/Utilisateur/email/{{email}}
+
+### 4. Test récupération utilisateurs par rôle (devrait inclure Role, Université, Sites)
+GET {{baseUrl}}/Utilisateur/role/1
+
+### 5. Test récupération utilisateurs par statut (devrait inclure Role, Université, Sites)
+GET {{baseUrl}}/Utilisateur/statut/true
+
+### 6. Test récupération utilisateurs par site (devrait inclure Role, Université, Sites)
+GET {{baseUrl}}/Utilisateur/site/1
+
+### 7. Test création d'un utilisateur (devrait retourner l'utilisateur créé avec toutes les relations)
+POST {{baseUrl}}/Utilisateur
+Content-Type: application/json
+
+{
+  "nomUtilisateur": "Test",
+  "postNomUtilisateur": "EagerLoading",
+  "prenomUtilisateur": "User",
+  "email": "test.eager@example.com",
+  "telephone": "+243999999999",
+  "genre": "M",
+  "dateNaissance": "1990-01-01T00:00:00",
+  "lieuNaissance": "Kinshasa",
+  "idRole": 4,
+  "idUniversite": 1,
+  "motDePasseHash": "TestPassword123",
+  "province": "Kinshasa",
+  "ville": "Kinshasa",
+  "commune": "Gombe",
+  "quartier": "Centre",
+  "avenue": "Avenue de la République",
+  "numero": "123"
+}
+
+### 8. Test mise à jour d'un utilisateur (devrait retourner l'utilisateur mis à jour avec toutes les relations)
+### Remplacez {id} par l'ID de l'utilisateur créé à l'étape précédente
+PUT {{baseUrl}}/Utilisateur/{id}
+Content-Type: application/json
+
+{
+  "idUtilisateur": {id},
+  "nomUtilisateur": "Test",
+  "postNomUtilisateur": "EagerLoading",
+  "prenomUtilisateur": "User",
+  "email": "test.eager@example.com",
+  "telephone": "+243999999999",
+  "genre": "M",
+  "dateNaissance": "1990-01-01T00:00:00",
+  "lieuNaissance": "Kinshasa",
+  "idRole": 4,
+  "idUniversite": 1,
+  "province": "Kinshasa",
+  "ville": "Kinshasa",
+  "commune": "Gombe",
+  "quartier": "Centre",
+  "avenue": "Avenue de la République",
+  "numero": "456"
+}
+
+### 9. Vérification que la réponse contient bien les relations
+### Les réponses devraient contenir :
+### - role: { idRole, nom, ... }
+### - universite: { idUniversite, nomUniversite, sites: [...] }
+### - universite.sites: [{ idSite, nom, ... }]

@@ -1,0 +1,583 @@
+### ═══════════════════════════════════════════════════════════════
+### 🔔 TEST COMPLET - SYSTÈME DE NOTIFICATIONS AKADEMIA
+### ═══════════════════════════════════════════════════════════════
+### 
+### Ce fichier teste les 3 systèmes de notifications:
+### 1. Notifications BDD (persistantes)
+### 2. Firebase Cloud Messaging (push mobile)
+### 3. SignalR (temps réel web)
+###
+### Date: Octobre 2025
+### ═══════════════════════════════════════════════════════════════
+
+### Configuration
+@baseUrl = http://localhost:5004
+@httpsUrl = https://localhost:7104
+@token = 
+@idUtilisateur = 1
+@idDestinataire = 2
+@fcmToken = VOTRE_TOKEN_FCM_ICI
+
+### ═══════════════════════════════════════════════════════════════
+### ÉTAPE 1 : AUTHENTIFICATION
+### ═══════════════════════════════════════════════════════════════
+
+### 1.1 Se connecter (SANS Token FCM)
+POST {{baseUrl}}/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "emailOrDefaultUsername": "superadmin@akademia.cd",
+  "motDePasse": "Super-Admin"
+}
+
+### 1.2 Se connecter (AVEC Token FCM) - Enregistre automatiquement le device
+POST {{baseUrl}}/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "emailOrDefaultUsername": "superadmin@akademia.cd",
+  "motDePasse": "Super-Admin",
+  "fcmToken": "{{fcmToken}}",
+  "deviceType": "Android",
+  "deviceModel": "Samsung Galaxy S23",
+  "osVersion": "Android 14"
+}
+
+### ═══════════════════════════════════════════════════════════════
+### PARTIE 1 : NOTIFICATIONS BASE DE DONNÉES (Persistantes)
+### ═══════════════════════════════════════════════════════════════
+
+### ───────────────────────────────────────────────────────────────
+### 1. CRÉATION DE NOTIFICATIONS
+### ───────────────────────────────────────────────────────────────
+
+### 1.1 Créer notification simple (utilisateur à utilisateur)
+POST {{baseUrl}}/api/Notification
+Content-Type: application/json
+
+{
+  "titre": "Bienvenue sur Akademia",
+  "contenu": "Votre compte a été créé avec succès. Explorez les fonctionnalités disponibles.",
+  "typeNotification": "info",
+  "idExpediteur": 1,
+  "idDestinataire": {{idDestinataire}},
+  "icone": "info-circle",
+  "lienAction": "/dashboard"
+}
+
+### 1.2 Créer notification d'alerte urgente
+POST {{baseUrl}}/api/Notification
+Content-Type: application/json
+
+{
+  "titre": "⚠️ Absence détectée",
+  "contenu": "Vous avez été marqué absent au cours de Mathématiques ce matin.",
+  "typeNotification": "warning",
+  "idExpediteur": 1,
+  "idDestinataire": {{idDestinataire}},
+  "idCours": 1,
+  "icone": "exclamation-triangle",
+  "lienAction": "/presences"
+}
+
+### 1.3 Notification pour tout un site
+POST {{baseUrl}}/api/Notification
+Content-Type: application/json
+
+{
+  "titre": "🎉 Événement universitaire",
+  "contenu": "Grande conférence ce vendredi à 14h dans l'amphithéâtre principal.",
+  "typeNotification": "success",
+  "idExpediteur": 1,
+  "idSite": 1,
+  "icone": "calendar",
+  "lienAction": "/evenements"
+}
+
+### 1.4 Notification pour toute une promotion
+POST {{baseUrl}}/api/Notification
+Content-Type: application/json
+
+{
+  "titre": "📚 Nouveaux cours disponibles",
+  "contenu": "Les supports de cours du semestre 2025-2026 sont maintenant en ligne.",
+  "typeNotification": "info",
+  "idExpediteur": 1,
+  "idPromotion": 1,
+  "icone": "book",
+  "lienAction": "/cours"
+}
+
+### 1.5 Notification nouvelle note
+POST {{baseUrl}}/api/Notification
+Content-Type: application/json
+
+{
+  "titre": "📝 Nouvelle note publiée",
+  "contenu": "Votre note pour l'examen de Mathématiques est disponible : 15/20",
+  "typeNotification": "success",
+  "idExpediteur": 1,
+  "idDestinataire": {{idDestinataire}},
+  "idEtudiant": 1,
+  "idCours": 1,
+  "icone": "file-text",
+  "lienAction": "/notes"
+}
+
+### 1.6 Notification paiement confirmé
+POST {{baseUrl}}/api/Notification
+Content-Type: application/json
+
+{
+  "titre": "💰 Paiement confirmé",
+  "contenu": "Votre paiement de 500 USD pour les frais académiques a été reçu et confirmé.",
+  "typeNotification": "success",
+  "idExpediteur": 1,
+  "idDestinataire": {{idDestinataire}},
+  "idEtudiant": 1,
+  "icone": "check-circle",
+  "lienAction": "/paiements"
+}
+
+### ───────────────────────────────────────────────────────────────
+### 2. CONSULTATION DES NOTIFICATIONS
+### ───────────────────────────────────────────────────────────────
+
+### 2.1 Récupérer toutes les notifications
+GET {{baseUrl}}/api/Notification
+
+### 2.2 Récupérer une notification par ID
+GET {{baseUrl}}/api/Notification/1
+
+### 2.3 Récupérer notifications d'un destinataire
+GET {{baseUrl}}/api/Notification/destinataire/{{idDestinataire}}
+
+### 2.4 Récupérer notifications d'un expéditeur
+GET {{baseUrl}}/api/Notification/expediteur/1
+
+### 2.5 Récupérer notifications NON LUES d'un utilisateur
+GET {{baseUrl}}/api/Notification/destinataire/{{idDestinataire}}/non-lues
+
+### 2.6 Récupérer notifications LUES d'un utilisateur
+GET {{baseUrl}}/api/Notification/destinataire/{{idDestinataire}}/lues
+
+### 2.7 Récupérer NOMBRE de notifications non lues
+GET {{baseUrl}}/api/Notification/destinataire/{{idDestinataire}}/nombre-non-lues
+
+### 2.8 Récupérer notifications d'un site
+GET {{baseUrl}}/api/Notification/site/1
+
+### 2.9 Récupérer notifications d'une promotion
+GET {{baseUrl}}/api/Notification/Promotion/1
+
+### 2.10 Récupérer notifications d'un étudiant
+GET {{baseUrl}}/api/Notification/Etudiant/1
+
+### 2.11 Récupérer notifications d'un cours
+GET {{baseUrl}}/api/Notification/cours/1
+
+### 2.12 Récupérer notifications par type
+GET {{baseUrl}}/api/Notification/type/info
+
+### 2.13 Récupérer notifications par date
+GET {{baseUrl}}/api/Notification/date/2025-10-19
+
+### 2.14 Récupérer notifications par période
+GET {{baseUrl}}/api/Notification/date-range?dateDebut=2025-10-01&dateFin=2025-10-31
+
+### ───────────────────────────────────────────────────────────────
+### 3. GESTION DES NOTIFICATIONS (Lecture/Modification)
+### ───────────────────────────────────────────────────────────────
+
+### 3.1 Marquer une notification comme LUE
+PUT {{baseUrl}}/api/Notification/1/marquer-lue
+
+### 3.2 Marquer une notification comme NON LUE
+PUT {{baseUrl}}/api/Notification/1/marquer-non-lue
+
+### 3.3 Marquer TOUTES les notifications d'un utilisateur comme LUES
+PUT {{baseUrl}}/api/Notification/destinataire/{{idDestinataire}}/marquer-toutes-lues
+
+### 3.4 Mettre à jour une notification
+PUT {{baseUrl}}/api/Notification/1
+Content-Type: application/json
+
+{
+  "idNotification": 1,
+  "titre": "Titre modifié",
+  "contenu": "Contenu modifié",
+  "typeNotification": "info",
+  "estLue": false,
+  "dateCreation": "2025-10-19T10:00:00",
+  "idExpediteur": 1,
+  "idDestinataire": 2,
+  "estActive": true,
+  "statut": true
+}
+
+### 3.5 Toggle statut d'une notification (activer/désactiver)
+PUT {{baseUrl}}/api/Notification/toggle-statut/1
+
+### 3.6 Supprimer une notification
+DELETE {{baseUrl}}/api/Notification/1
+
+### ═══════════════════════════════════════════════════════════════
+### PARTIE 2 : FIREBASE CLOUD MESSAGING (Push Mobile)
+### ═══════════════════════════════════════════════════════════════
+
+### ───────────────────────────────────────────────────────────────
+### 4. GESTION DES DEVICES (FCM)
+### ───────────────────────────────────────────────────────────────
+
+### 4.1 Enregistrer un device manuellement
+POST {{baseUrl}}/api/UserDevice/register
+Content-Type: application/json
+
+{
+  "idUtilisateur": {{idUtilisateur}},
+  "fcmToken": "{{fcmToken}}",
+  "deviceType": "Android",
+  "deviceModel": "Samsung Galaxy S23 Ultra",
+  "osVersion": "Android 14"
+}
+
+### 4.2 Récupérer tous les devices
+GET {{baseUrl}}/api/UserDevice
+
+### 4.3 Récupérer devices d'un utilisateur
+GET {{baseUrl}}/api/UserDevice/utilisateur/{{idUtilisateur}}
+
+### 4.4 Récupérer un device par ID
+GET {{baseUrl}}/api/UserDevice/1
+
+### 4.5 Récupérer un device par token FCM
+GET {{baseUrl}}/api/UserDevice/token/{{fcmToken}}
+
+### 4.6 Désactiver les anciens devices (garde uniquement le token actuel)
+PUT {{baseUrl}}/api/UserDevice/deactivate-old/{{idUtilisateur}}
+Content-Type: application/json
+
+"{{fcmToken}}"
+
+### 4.7 Toggle statut d'un device (activer/désactiver)
+PUT {{baseUrl}}/api/UserDevice/toggle-statut/1
+
+### 4.8 Supprimer un device par token
+DELETE {{baseUrl}}/api/UserDevice/token/{{fcmToken}}
+
+### 4.9 Supprimer un device par ID
+DELETE {{baseUrl}}/api/UserDevice/1
+
+### ───────────────────────────────────────────────────────────────
+### 5. ENVOI DE NOTIFICATIONS PUSH
+### ───────────────────────────────────────────────────────────────
+
+### 5.1 Envoyer notification à UN UTILISATEUR (tous ses devices)
+POST {{baseUrl}}/api/NotificationPush/utilisateur/{{idUtilisateur}}
+Content-Type: application/json
+
+{
+  "titre": "🎉 Bienvenue sur Akademia !",
+  "corps": "Votre compte a été créé avec succès. Vous pouvez maintenant accéder à toutes les fonctionnalités.",
+  "donnees": {
+    "type": "bienvenue",
+    "action": "ouvrir_dashboard",
+    "timestamp": "2025-10-19T10:00:00",
+    "userId": "1"
+  }
+}
+
+### 5.2 Envoyer notification à UN TOKEN SPÉCIFIQUE
+POST {{baseUrl}}/api/NotificationPush/token
+Content-Type: application/json
+
+{
+  "fcmToken": "{{fcmToken}}",
+  "titre": "🔔 Test de notification",
+  "corps": "Ceci est une notification de test directe à votre appareil.",
+  "donnees": {
+    "type": "test",
+    "priority": "high"
+  }
+}
+
+### 5.3 Envoyer notification à tous les ÉTUDIANTS (Role ID = 4)
+POST {{baseUrl}}/api/NotificationPush/role/4
+Content-Type: application/json
+
+{
+  "titre": "📚 Nouveaux cours disponibles",
+  "corps": "Les cours du semestre 2025-2026 sont maintenant disponibles dans votre espace étudiant.",
+  "donnees": {
+    "type": "cours",
+    "action": "ouvrir_cours",
+    "semestre": "2025-2026"
+  }
+}
+
+### 5.4 Envoyer notification à tous les ENSEIGNANTS (Role ID = 3)
+POST {{baseUrl}}/api/NotificationPush/role/3
+Content-Type: application/json
+
+{
+  "titre": "📊 Rappel : Saisie des notes",
+  "corps": "N'oubliez pas de saisir les notes des examens avant le 25 octobre 2025.",
+  "donnees": {
+    "type": "rappel",
+    "action": "ouvrir_notes",
+    "deadline": "2025-10-25",
+    "priority": "high"
+  }
+}
+
+### 5.5 Envoyer notification à tous les ADMINS (Role ID = 2)
+POST {{baseUrl}}/api/NotificationPush/role/2
+Content-Type: application/json
+
+{
+  "titre": "⚙️ Maintenance programmée",
+  "corps": "Maintenance système prévue ce dimanche de 2h à 6h du matin.",
+  "donnees": {
+    "type": "maintenance",
+    "action": "voir_details",
+    "date": "2025-10-20",
+    "duree": "4h"
+  }
+}
+
+### 5.6 Envoyer notification à toute une UNIVERSITÉ
+POST {{baseUrl}}/api/NotificationPush/universite/1
+Content-Type: application/json
+
+{
+  "titre": "🎓 Rentrée académique 2025-2026",
+  "corps": "La rentrée académique est fixée au 1er novembre 2025. Préparez vos documents.",
+  "donnees": {
+    "type": "evenement",
+    "action": "ouvrir_calendrier",
+    "date": "2025-11-01",
+    "important": "true"
+  }
+}
+
+### 5.7 Envoyer notification AVANCÉE (avec image, son, etc.)
+POST {{baseUrl}}/api/NotificationPush/avancee
+Content-Type: application/json
+
+{
+  "fcmToken": "{{fcmToken}}",
+  "titre": "🎉 Félicitations !",
+  "corps": "Vous avez obtenu la meilleure note de votre promotion !",
+  "imageUrl": "https://example.com/congratulations.jpg",
+  "clickAction": "OPEN_RESULTS",
+  "donnees": {
+    "type": "achievement",
+    "userId": "1",
+    "ranking": "1",
+    "score": "18.5"
+  },
+  "sound": "success.mp3",
+  "badge": "1"
+}
+
+### ═══════════════════════════════════════════════════════════════
+### PARTIE 3 : TESTS DE SCÉNARIOS RÉELS
+### ═══════════════════════════════════════════════════════════════
+
+### ───────────────────────────────────────────────────────────────
+### 6. SCÉNARIO : Nouvelle Note Publiée
+### ───────────────────────────────────────────────────────────────
+
+### 6.1 Créer notification BDD
+POST {{baseUrl}}/api/Notification
+Content-Type: application/json
+
+{
+  "titre": "📝 Nouvelle note - Mathématiques",
+  "contenu": "Votre note pour l'examen de Mathématiques est disponible : 16/20",
+  "typeNotification": "success",
+  "idExpediteur": 1,
+  "idDestinataire": 2,
+  "idEtudiant": 1,
+  "idCours": 1,
+  "icone": "file-text",
+  "lienAction": "/notes/1"
+}
+
+### 6.2 Envoyer notification push à l'étudiant
+POST {{baseUrl}}/api/NotificationPush/utilisateur/2
+Content-Type: application/json
+
+{
+  "titre": "📝 Nouvelle note disponible",
+  "corps": "Votre note pour Mathématiques : 16/20. Consultez les détails.",
+  "donnees": {
+    "type": "nouvelle_note",
+    "action": "ouvrir_notes",
+    "cours": "Mathématiques",
+    "note": "16",
+    "idNote": "1"
+  }
+}
+
+### ───────────────────────────────────────────────────────────────
+### 7. SCÉNARIO : Absence Détectée (Parent et Étudiant)
+### ───────────────────────────────────────────────────────────────
+
+### 7.1 Notification à l'étudiant (BDD)
+POST {{baseUrl}}/api/Notification
+Content-Type: application/json
+
+{
+  "titre": "⚠️ Absence enregistrée",
+  "contenu": "Vous avez été marqué absent au cours de Physique du 19/10/2025.",
+  "typeNotification": "warning",
+  "idExpediteur": 1,
+  "idDestinataire": 2,
+  "idEtudiant": 1,
+  "idCours": 2,
+  "icone": "exclamation-triangle",
+  "lienAction": "/presences"
+}
+
+### 7.2 Notification push à l'étudiant
+POST {{baseUrl}}/api/NotificationPush/utilisateur/2
+Content-Type: application/json
+
+{
+  "titre": "⚠️ Absence enregistrée",
+  "corps": "Vous avez été marqué absent au cours de Physique ce matin.",
+  "donnees": {
+    "type": "absence",
+    "action": "voir_presences",
+    "cours": "Physique",
+    "date": "2025-10-19"
+  }
+}
+
+### ───────────────────────────────────────────────────────────────
+### 8. SCÉNARIO : Paiement Confirmé
+### ───────────────────────────────────────────────────────────────
+
+### 8.1 Notification BDD - Paiement confirmé
+POST {{baseUrl}}/api/Notification
+Content-Type: application/json
+
+{
+  "titre": "✅ Paiement confirmé",
+  "contenu": "Votre paiement de 500 USD pour les frais académiques a été confirmé avec succès.",
+  "typeNotification": "success",
+  "idExpediteur": 1,
+  "idDestinataire": 2,
+  "idEtudiant": 1,
+  "icone": "check-circle",
+  "lienAction": "/paiements/details/1"
+}
+
+### 8.2 Notification push - Paiement confirmé
+POST {{baseUrl}}/api/NotificationPush/utilisateur/2
+Content-Type: application/json
+
+{
+  "titre": "💰 Paiement confirmé",
+  "corps": "Votre paiement de 500 USD a été reçu et confirmé. Merci !",
+  "donnees": {
+    "type": "paiement",
+    "action": "voir_recu",
+    "montant": "500",
+    "devise": "USD",
+    "idPaiement": "1"
+  }
+}
+
+### ───────────────────────────────────────────────────────────────
+### 9. SCÉNARIO : Annonce à toute une Promotion
+### ───────────────────────────────────────────────────────────────
+
+### 9.1 Notification BDD pour toute la promotion
+POST {{baseUrl}}/api/Notification
+Content-Type: application/json
+
+{
+  "titre": "📢 Examen reporté",
+  "contenu": "L'examen de Chimie prévu le 22/10 est reporté au 29/10 en raison d'un empêchement.",
+  "typeNotification": "warning",
+  "idExpediteur": 1,
+  "idPromotion": 1,
+  "icone": "calendar",
+  "lienAction": "/calendrier"
+}
+
+### ───────────────────────────────────────────────────────────────
+### 10. STATISTIQUES ET MONITORING
+### ───────────────────────────────────────────────────────────────
+
+### 10.1 Nombre de notifications non lues par utilisateur
+GET {{baseUrl}}/api/Notification/destinataire/2/nombre-non-lues
+
+### 10.2 Toutes les notifications d'une période
+GET {{baseUrl}}/api/Notification/date-range?dateDebut=2025-10-01&dateFin=2025-10-31
+
+### 10.3 Notifications par type
+GET {{baseUrl}}/api/Notification/type/success
+
+### 10.4 Vérifier le health check de Firebase
+GET {{baseUrl}}/health
+
+### ═══════════════════════════════════════════════════════════════
+### NOTES ET INFORMATIONS IMPORTANTES
+### ═══════════════════════════════════════════════════════════════
+
+### 📌 TYPES DE NOTIFICATIONS RECOMMANDÉS :
+### - "info"     : Informations générales (bleu)
+### - "success"  : Actions réussies, bonnes nouvelles (vert)
+### - "warning"  : Alertes, absences (orange)
+### - "error"    : Erreurs, problèmes critiques (rouge)
+
+### 📌 ICÔNES DISPONIBLES (Font Awesome) :
+### - "info-circle", "check-circle", "exclamation-triangle"
+### - "bell", "calendar", "book", "file-text"
+### - "user", "graduation-cap", "credit-card"
+
+### 📌 RÔLES SYSTÈME :
+### - Super-Admin : ID = 1
+### - Admin       : ID = 2
+### - Enseignant  : ID = 3
+### - Etudiant    : ID = 4
+### - Parent      : ID = 5
+
+### 📌 WORKFLOW COMPLET D'UNE NOTIFICATION :
+### 1. Événement se produit (nouvelle note, paiement, etc.)
+### 2. Créer notification dans BDD (API Notification)
+### 3. Envoyer push FCM si device mobile (API NotificationPush)
+### 4. Envoyer via SignalR si connecté (temps réel web)
+### 5. Utilisateur reçoit la notification sur tous ses appareils
+### 6. Marquer comme lue quand consultée
+
+### 📌 DONNÉES PERSONNALISÉES (FCM) :
+### Le champ "donnees" permet d'envoyer des informations supplémentaires
+### qui seront utilisées par l'application mobile pour :
+### - Navigation automatique
+### - Actions personnalisées
+### - Mise à jour de l'interface
+### - Gestion du cache local
+
+### 📌 GROUPES SIGNALR :
+### - user_{userId}        : Groupe personnel d'un utilisateur
+### - site_{siteId}        : Tous les utilisateurs d'un site
+### - promotion_{promoId}  : Tous les étudiants d'une promotion
+### - universite_{univId}  : Toute l'université
+
+### 📌 BONNES PRATIQUES :
+### 1. Toujours créer d'abord la notification en BDD (traçabilité)
+### 2. Envoyer ensuite via FCM et/ou SignalR (selon le contexte)
+### 3. Limiter les notifications push aux informations importantes
+### 4. Utiliser SignalR pour les mises à jour fréquentes (temps réel)
+### 5. Grouper les notifications similaires pour éviter le spam
+### 6. Toujours fournir un lienAction pour faciliter la navigation
+
+### ═══════════════════════════════════════════════════════════════
+### FIN DES TESTS
+### ═══════════════════════════════════════════════════════════════
+

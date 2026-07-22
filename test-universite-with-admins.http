@@ -1,0 +1,25 @@
+### Test de l'endpoint GET /api/Universite/{id} avec les utilisateurs Admin
+
+### 1. Authentification pour obtenir le token
+POST https://localhost:7104/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "superadmin@akademia.cd",
+  "motDePasse": "Admin"
+}
+
+### 2. Récupérer une université avec ses admins (ID = 1)
+GET https://localhost:7104/api/Universite/1
+Authorization: Bearer {{token}}
+
+### 3. Récupérer une université avec ses admins (ID = 2)
+GET https://localhost:7104/api/Universite/2
+Authorization: Bearer {{token}}
+
+### 4. Test avec une université qui n'existe pas
+GET https://localhost:7104/api/Universite/999
+Authorization: Bearer {{token}}
+
+### 5. Test sans authentification (devrait échouer si protégé)
+GET https://localhost:7104/api/Universite/1

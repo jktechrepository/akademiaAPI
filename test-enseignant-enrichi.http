@@ -1,0 +1,315 @@
+### ============================================
+### 👨‍🏫 Tests : Enseignant avec Informations de Compte
+### ============================================
+
+@baseUrl = http://localhost:5004
+@token = YOUR_TOKEN_HERE
+
+### ============================================
+### 1. CRÉER UN ENSEIGNANT (pour avoir des données de test)
+### ============================================
+
+POST {{baseUrl}}/api/Enseignant
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nomEnseignant": "Kabongo",
+  "postnomEnseignant": "Mbuyi",
+  "prenomEnseignant": "Jean",
+  "genre": "M",
+  "dateNaissance": "1985-03-12",
+  "lieuNaissance": "Mbuji-Mayi",
+  "emailEnseignant": "jean.kabongo@example.com",
+  "telephoneEnseignant": "+243811223344",
+  "adresseEnseignant": "Avenue Kasai, Gombe",
+  "specialite": "Informatique",
+  "typeEngagement": "Temps Plein",
+  "idUniversite": 1
+}
+
+### Réponse attendue:
+### {
+###   "enseignant": {
+###     "idEnseignant": X,
+###     "matricule": "ENSKJ25001",
+###     "nom": "Kabongo",
+###     "prenom": "Jean",
+###     ...
+###   },
+###   "compteUtilisateur": {
+###     "idUtilisateur": Y,
+###     "email": "jean.kabongo@example.com",
+###     "telephone": "+243811223344",
+###     "DefaultUsername": "ENSKJ25001...",
+###     "nomComplet": "Jean Kabongo Mbuyi",
+###     "role": "Enseignant",
+###     ...
+###   }
+### }
+
+### ============================================
+### 2. RÉCUPÉRER UN ENSEIGNANT PAR ID (NOUVELLE VERSION ENRICHIE) ✨
+### ============================================
+
+### 2.1 Récupérer un enseignant avec ses informations de compte
+GET {{baseUrl}}/api/Enseignant/1
+Authorization: Bearer {{token}}
+
+### Réponse attendue (NOUVELLE STRUCTURE):
+### {
+###   "enseignant": {
+###     "idEnseignant": 1,
+###     "matricule": "ENSKJ25001",
+###     "nom": "Kabongo",
+###     "postnom": "Mbuyi",
+###     "prenom": "Jean",
+###     "genre": "M",
+###     "dateNaissance": "1985-03-12",
+###     "lieuNaissance": "Mbuji-Mayi",
+###     "emailEnseignant": "jean.kabongo@example.com",
+###     "telephoneEnseignant": "+243811223344",
+###     "adresseEnseignant": "Avenue Kasai, Gombe",
+###     "specialite": "Informatique",
+###     "typeEngagement": "Temps Plein",
+###     "idUniversite": 1,
+###     "statut": true,
+###     "dateCreation": "2025-10-13T...",
+###     "universite": { ... }
+###   },
+###   "compteUtilisateur": {
+###     "idUtilisateur": 15,
+###     "email": "jean.kabongo@example.com",
+###     "telephone": "+243811223344",
+###     "DefaultUsername": "ENSKJ25001234",
+###     "nomComplet": "Jean Kabongo Mbuyi",
+###     "role": "Enseignant",
+###     "statutConnexion": true,
+###     "dateCreation": "2025-10-13T...",
+###     "doitChangerMotDePasse": true
+###   }
+### }
+
+### ============================================
+### 3. RÉCUPÉRER TOUS LES ENSEIGNANTS (VERSION CLASSIQUE)
+### ============================================
+
+GET {{baseUrl}}/api/Enseignant
+Authorization: Bearer {{token}}
+
+### Réponse: Liste des enseignants SANS informations de compte (comportement existant)
+
+### ============================================
+### 4. RÉCUPÉRER TOUS LES ENSEIGNANTS AVEC COMPTES (NOUVELLE VERSION) ✨
+### ============================================
+
+GET {{baseUrl}}/api/Enseignant/with-accounts
+Authorization: Bearer {{token}}
+
+### Réponse attendue (NOUVELLE STRUCTURE):
+### [
+###   {
+###     "enseignant": {
+###       "idEnseignant": 1,
+###       "matricule": "ENSKJ25001",
+###       "nom": "Kabongo",
+###       ...
+###     },
+###     "compteUtilisateur": {
+###       "idUtilisateur": 15,
+###       "email": "jean.kabongo@example.com",
+###       "DefaultUsername": "ENSKJ25001234",
+###       ...
+###     }
+###   },
+###   {
+###     "enseignant": {
+###       "idEnseignant": 2,
+###       "matricule": "PROF-CUSTOM-001",
+###       "nom": "Lumingu",
+###       ...
+###     },
+###     "compteUtilisateur": {
+###       "idUtilisateur": 16,
+###       "email": "marie.lumingu@example.com",
+###       "DefaultUsername": "PROFCUSTOM001456",
+###       ...
+###     }
+###   }
+### ]
+
+### ============================================
+### 4.1 RÉCUPÉRER ENSEIGNANTS PAR UNIVERSITÉ (VERSION CLASSIQUE)
+### ============================================
+
+GET {{baseUrl}}/api/Enseignant/universite/1
+Authorization: Bearer {{token}}
+
+### Réponse: Liste des enseignants de l'université 1 SANS informations de compte
+
+### ============================================
+### 4.2 RÉCUPÉRER ENSEIGNANTS PAR UNIVERSITÉ AVEC COMPTES (NOUVELLE VERSION) ✨
+### ============================================
+
+GET {{baseUrl}}/api/Enseignant/universite/1/with-accounts
+Authorization: Bearer {{token}}
+
+### Réponse attendue (NOUVELLE STRUCTURE):
+### [
+###   {
+###     "enseignant": {
+###       "idEnseignant": 1,
+###       "matricule": "ENSKJ25001",
+###       "nom": "Kabongo",
+###       "prenom": "Jean",
+###       "idUniversite": 1,
+###       ...
+###     },
+###     "compteUtilisateur": {
+###       "idUtilisateur": 15,
+###       "email": "jean.kabongo@example.com",
+###       "DefaultUsername": "ENSKJ25001234",
+###       "nomComplet": "Jean Kabongo Mbuyi",
+###       "role": "Enseignant",
+###       "statutConnexion": true,
+###       "dateCreation": "2025-10-13T...",
+###       "doitChangerMotDePasse": true
+###     }
+###   },
+###   {
+###     "enseignant": {
+###       "idEnseignant": 3,
+###       "matricule": "UNIKIN-2024-042",
+###       "nom": "Lumingu",
+###       "prenom": "Marie",
+###       "idUniversite": 1,
+###       ...
+###     },
+###     "compteUtilisateur": {
+###       "idUtilisateur": 17,
+###       "email": "marie.lumingu@example.com",
+###       "DefaultUsername": "UNIKIN2024042123",
+###       "nomComplet": "Marie Lumingu Kabila",
+###       "role": "Enseignant",
+###       "statutConnexion": true,
+###       "dateCreation": "2025-10-13T...",
+###       "doitChangerMotDePasse": false
+###     }
+###   }
+### ]
+
+### ============================================
+### 4.3 TESTER AVEC UNE AUTRE UNIVERSITÉ
+### ============================================
+
+GET {{baseUrl}}/api/Enseignant/universite/2/with-accounts
+Authorization: Bearer {{token}}
+
+### Réponse attendue: Liste des enseignants de l'université 2 avec leurs comptes
+
+### ============================================
+### 5. TESTER LE CAS D'UN ENSEIGNANT SANS COMPTE UTILISATEUR
+### ============================================
+
+### 5.1 Créer un enseignant sans email (donc sans compte utilisateur)
+POST {{baseUrl}}/api/Enseignant
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "matricule": "MANUAL-2025-001",
+  "nom": "Test",
+  "postnom": "Sans",
+  "prenom": "Compte",
+  "genre": "M",
+  "dateNaissance": "1990-01-01",
+  "lieuNaissance": "Test",
+  "emailEnseignant": null,
+  "telephoneEnseignant": null,
+  "adresseEnseignant": "Test",
+  "specialite": "Test",
+  "typeEngagement": "Temps Plein",
+  "idUniversite": 1
+}
+
+### 5.2 Récupérer cet enseignant par ID
+GET {{baseUrl}}/api/Enseignant/{{id_from_previous_response}}
+Authorization: Bearer {{token}}
+
+### Réponse attendue:
+### {
+###   "enseignant": {
+###     "idEnseignant": X,
+###     "matricule": "MANUAL-2025-001",
+###     "nom": "Test",
+###     ...
+###   },
+###   "compteUtilisateur": null  // ✅ Pas de compte utilisateur associé
+### }
+
+### ============================================
+### 6. COMPARAISON AVANT/APRÈS
+### ============================================
+
+### AVANT (Ancien comportement):
+### GET /api/Enseignant/1
+### Réponse:
+### {
+###   "idEnseignant": 1,
+###   "matricule": "ENSKJ25001",
+###   "nom": "Kabongo",
+###   ...
+### }
+
+### APRÈS (Nouveau comportement enrichi):
+### GET /api/Enseignant/1
+### Réponse:
+### {
+###   "enseignant": {
+###     "idEnseignant": 1,
+###     "matricule": "ENSKJ25001",
+###     "nom": "Kabongo",
+###     ...
+###   },
+###   "compteUtilisateur": {
+###     "idUtilisateur": 15,
+###     "email": "jean.kabongo@example.com",
+###     "DefaultUsername": "ENSKJ25001234",
+###     "nomComplet": "Jean Kabongo Mbuyi",
+###     "role": "Enseignant",
+###     "statutConnexion": true,
+###     "dateCreation": "2025-10-13T...",
+###     "doitChangerMotDePasse": true
+###   }
+### }
+
+### ============================================
+### NOTES IMPORTANTES
+### ============================================
+
+### ✅ AVANTAGES:
+### 1. Informations complètes en une seule requête
+### 2. Cohérence avec CreateEnseignant
+### 3. Facilite l'affichage dans l'interface utilisateur
+### 4. Évite les requêtes multiples côté client
+
+### 📊 NOUVELLES INFORMATIONS DISPONIBLES:
+### - idUtilisateur: ID du compte utilisateur
+### - email: Email de connexion
+### - telephone: Téléphone de connexion
+### - DefaultUsername: Nom d'utilisateur par défaut
+### - nomComplet: Nom complet formaté
+### - role: Rôle utilisateur
+### - statutConnexion: Statut actif/inactif
+### - dateCreation: Date de création du compte
+### - doitChangerMotDePasse: Flag de changement de mot de passe
+
+### 🔄 ENDPOINTS DISPONIBLES:
+### 1. GET /api/Enseignant/{id} → Version enrichie (NOUVEAU)
+### 2. GET /api/Enseignant → Version classique (EXISTANT)
+### 3. GET /api/Enseignant/with-accounts → Tous avec comptes (NOUVEAU)
+### 4. GET /api/Enseignant/universite/{id} → Par université classique (EXISTANT)
+### 5. GET /api/Enseignant/universite/{id}/with-accounts → Par université avec comptes (NOUVEAU) ✨
+
+### ============================================
+

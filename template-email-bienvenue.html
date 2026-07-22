@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang='fr'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>Bienvenue sur Akademia</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 0;
+            color: #232f3e;
+        }
+        .email-wrapper {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+        }
+        .header {
+            background-color: #232f3e;
+            padding: 30px 40px;
+            text-align: center;
+        }
+        .logo {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+        .content {
+            padding: 40px;
+            color: #232f3e;
+            line-height: 1.6;
+        }
+        .title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #232f3e;
+            margin: 0 0 20px 0;
+        }
+        .greeting {
+            font-size: 16px;
+            color: #232f3e;
+            margin-bottom: 20px;
+        }
+        .message {
+            font-size: 15px;
+            color: #545b64;
+            margin-bottom: 30px;
+            line-height: 1.7;
+        }
+        .credentials-section {
+            margin: 30px 0;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #232f3e;
+            margin-bottom: 20px;
+        }
+        .credential-item {
+            margin-bottom: 15px;
+        }
+        .credential-label {
+            font-size: 14px;
+            color: #545b64;
+            margin-bottom: 5px;
+            display: block;
+        }
+        .credential-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #232f3e;
+            font-family: 'Courier New', monospace;
+            background-color: #f8f9fa;
+            padding: 12px 16px;
+            border-radius: 4px;
+            display: inline-block;
+            letter-spacing: 0.5px;
+        }
+        .password-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #232f3e;
+            font-family: 'Courier New', monospace;
+            background-color: #f8f9fa;
+            padding: 20px 24px;
+            border-radius: 4px;
+            text-align: center;
+            letter-spacing: 2px;
+            margin: 10px 0;
+            display: block;
+        }
+        .expiration {
+            font-size: 13px;
+            color: #767676;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        .warning-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 16px 20px;
+            margin: 30px 0;
+            border-radius: 4px;
+        }
+        .warning-box strong {
+            color: #856404;
+            font-size: 14px;
+        }
+        .warning-box p {
+            margin: 5px 0;
+            color: #856404;
+            font-size: 14px;
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 30px 40px;
+            text-align: center;
+            color: #767676;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .footer p {
+            margin: 5px 0;
+        }
+        .footer-link {
+            color: #0066cc;
+            text-decoration: none;
+        }
+        .footer-link:hover {
+            text-decoration: underline;
+        }
+        .info-text {
+            font-size: 14px;
+            color: #545b64;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class='email-wrapper'>
+        <div class='header'>
+            <h1 class='logo'>AKADEMIA</h1>
+        </div>
+        
+        <div class='content'>
+            <h2 class='title'>Bienvenue sur Akademia</h2>
+            
+            <p class='greeting'>Bonjour,</p>
+            
+            <p class='message'>
+                Votre compte a été créé avec succès sur la plateforme <strong>Akademia</strong>. 
+                Vous faites maintenant partie de <strong>Université Test</strong> en tant que <strong>Enseignant</strong>.
+            </p>
+            
+            <div class='credentials-section'>
+                <h3 class='section-title'>Vos identifiants de connexion</h3>
+                
+                <div class='credential-item'>
+                    <span class='credential-label'>Email :</span>
+                    <span class='credential-value'>test@example.com</span>
+                </div>
+                
+                <div class='credential-item'>
+                    <span class='credential-label'>Nom d'utilisateur :</span>
+                    <span class='credential-value'>testuser123</span>
+                </div>
+                
+                <div class='credential-item'>
+                    <span class='credential-label'>Téléphone :</span>
+                    <span class='credential-value'>+243900000000</span>
+                </div>
+                
+                <div class='credential-item'>
+                    <span class='credential-label'>Mot de passe :</span>
+                    <span class='password-value'>TestPass1234</span>
+                </div>
+            </div>
+            
+            <div class='warning-box'>
+                <strong>⚠️ IMPORTANT :</strong>
+                <p>Pour des raisons de sécurité, vous devrez <strong>obligatoirement changer votre mot de passe</strong> lors de votre première connexion.</p>
+            </div>
+            
+            <p class='info-text'>
+                Vous pouvez vous connecter en utilisant votre <strong>email</strong>, votre <strong>nom d'utilisateur</strong> ou votre <strong>numéro de téléphone</strong>.
+            </p>
+        </div>
+        
+        <div class='footer'>
+            <p>Si vous n'avez pas créé ce compte, nous vous recommandons de contacter immédiatement le support technique.</p>
+            <p style='margin-top: 20px;'><strong>Akademia Platform</strong> - Votre partenaire éducatif</p>
+            <p style='font-size: 12px; color: #999; margin-top: 15px;'>© 2025 Akademia. Tous droits réservés.</p>
+            <p style='font-size: 11px; color: #bbb; margin-top: 10px;'>Cet email a été envoyé automatiquement. Merci de ne pas y répondre.</p>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
+
+
+
+
+

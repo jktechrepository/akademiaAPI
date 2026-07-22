@@ -1,0 +1,423 @@
+### 🔐 AUTHENTIFICATION (Nécessaire pour les tests)
+### Authentifier d'abord pour obtenir un token JWT
+POST https://localhost:7104/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "identifiant": "superadmin@akademia.cd",
+  "motDePasse": "Super-Admin"
+}
+
+### Copier le token reçu et le coller dans les requêtes ci-dessous
+### Authorization: Bearer VOTRE_TOKEN_ICI
+
+###############################################################################
+###                  TESTS API POINTAGE PERSONNEL                          ###
+###############################################################################
+
+### ========== 1. POINTAGE ==========
+
+### POST: Pointer l'arrivée d'un Agent
+POST https://localhost:7104/api/PresencePersonnel/pointer-arrivee
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "idEnseignant": null,
+  "idAgent": 1,
+  "datePresence": "2025-11-13",
+  "heureArrivee": "08:15:00",
+  "modePointage": "Manuel",
+  "idSite": 1,
+  "longitude": "15.3229",
+  "latitude": "-4.3250"
+}
+
+###
+
+### POST: Pointer l'arrivée d'un Enseignant
+POST https://localhost:7104/api/PresencePersonnel/pointer-arrivee
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "idEnseignant": 1,
+  "idAgent": null,
+  "datePresence": "2025-11-13",
+  "heureArrivee": "08:30:00",
+  "modePointage": "Badge",
+  "idSite": 1
+}
+
+###
+
+### POST: Pointer le départ
+### Remplacer {idPresence} par l'ID reçu lors du pointage d'arrivée
+POST https://localhost:7104/api/PresencePersonnel/pointer-depart/1
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "heureDepart": "17:30:00"
+}
+
+###
+
+### POST: Pointer via badge (Arrivée)
+POST https://localhost:7104/api/PresencePersonnel/pointer-badge
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "numeroBadge": "AG001",
+  "datePresence": "2025-11-13",
+  "heure": "08:15:00",
+  "typePointage": "Arrivee",
+  "idSite": 1
+}
+
+###
+
+### POST: Pointer via badge (Départ)
+POST https://localhost:7104/api/PresencePersonnel/pointer-badge
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "numeroBadge": "AG001",
+  "datePresence": "2025-11-13",
+  "heure": "17:30:00",
+  "typePointage": "Depart",
+  "idSite": 1
+}
+
+###
+
+### ========== 2. CONSULTATION - PAR PERSONNEL ==========
+
+### GET: Présences d'un enseignant
+GET https://localhost:7104/api/PresencePersonnel/enseignant/1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Présences d'un agent
+GET https://localhost:7104/api/PresencePersonnel/agent/1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### ========== 3. CONSULTATION - PAR DATE ==========
+
+### GET: Présences d'une date spécifique
+GET https://localhost:7104/api/PresencePersonnel/date/2025-11-13
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Présences entre deux dates
+GET https://localhost:7104/api/PresencePersonnel/date-range?dateDebut=2025-11-01&dateFin=2025-11-13
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Présences d'un mois
+GET https://localhost:7104/api/PresencePersonnel/mois/2025/11
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### ========== 4. CONSULTATION - PAR SITE ==========
+
+### GET: Présences d'un site
+GET https://localhost:7104/api/PresencePersonnel/site/1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Présences d'un site pour une date
+GET https://localhost:7104/api/PresencePersonnel/site/1/date/2025-11-13
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### ========== 5. CONSULTATION - PAR STATUT ==========
+
+### GET: Personnels présents aujourd'hui
+GET https://localhost:7104/api/PresencePersonnel/presents/2025-11-13?idSite=1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Personnels absents aujourd'hui
+GET https://localhost:7104/api/PresencePersonnel/absents/2025-11-13?idSite=1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Personnels en retard aujourd'hui
+GET https://localhost:7104/api/PresencePersonnel/retards/2025-11-13?idSite=1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### ========== 6. VALIDATION ==========
+
+### POST: Valider une présence
+### Remplacer {idPresence} par un ID existant
+POST https://localhost:7104/api/PresencePersonnel/valider/1
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "idValidateur": 1,
+  "commentaire": "Présence validée par le superviseur"
+}
+
+###
+
+### POST: Rejeter une présence
+POST https://localhost:7104/api/PresencePersonnel/rejeter/1
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "idValidateur": 1,
+  "commentaire": "Heure d'arrivée incorrecte, veuillez pointer à nouveau"
+}
+
+###
+
+### GET: Présences non validées
+GET https://localhost:7104/api/PresencePersonnel/non-validees
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### ========== 7. JUSTIFICATION ==========
+
+### POST: Justifier une absence
+POST https://localhost:7104/api/PresencePersonnel/justifier/1
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "motif": "Rendez-vous médical urgent",
+  "documentJustificatifUrl": "https://example.com/certificat-medical.pdf"
+}
+
+###
+
+### GET: Absences non justifiées
+GET https://localhost:7104/api/PresencePersonnel/absences-non-justifiees?dateDebut=2025-11-01&dateFin=2025-11-13
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### ========== 8. STATISTIQUES ==========
+
+### GET: Statistiques d'un jour
+GET https://localhost:7104/api/PresencePersonnel/statistiques/jour/2025-11-13?idSite=1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Statistiques d'un mois
+GET https://localhost:7104/api/PresencePersonnel/statistiques/mois/2025/11?idSite=1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Statistiques d'un personnel sur une période
+GET https://localhost:7104/api/PresencePersonnel/statistiques/personnel?idPersonnel=1&typePersonnel=Agent&dateDebut=2025-11-01&dateFin=2025-11-13
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Statistiques d'un enseignant sur une période
+GET https://localhost:7104/api/PresencePersonnel/statistiques/personnel?idPersonnel=1&typePersonnel=Enseignant&dateDebut=2025-11-01&dateFin=2025-11-13
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### ========== 9. RAPPORTS ==========
+
+### GET: Rapport mensuel d'un agent
+GET https://localhost:7104/api/PresencePersonnel/rapport/mensuel?idPersonnel=1&typePersonnel=Agent&mois=11&annee=2025
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Rapport mensuel d'un enseignant
+GET https://localhost:7104/api/PresencePersonnel/rapport/mensuel?idPersonnel=1&typePersonnel=Enseignant&mois=11&annee=2025
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Rapport des retards sur une période
+GET https://localhost:7104/api/PresencePersonnel/rapport/retards?dateDebut=2025-11-01&dateFin=2025-11-13&idSite=1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Rapport des absences sur une période
+GET https://localhost:7104/api/PresencePersonnel/rapport/absences?dateDebut=2025-11-01&dateFin=2025-11-13&idSite=1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Rapport d'assiduité global
+GET https://localhost:7104/api/PresencePersonnel/rapport/assiduite?dateDebut=2025-11-01&dateFin=2025-11-13&idSite=1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### ========== 10. RECHERCHE ==========
+
+### GET: Recherche avancée de présences
+GET https://localhost:7104/api/PresencePersonnel/search?searchTerm=jean&dateDebut=2025-11-01&dateFin=2025-11-13&idSite=1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### ========== 11. SCÉNARIOS COMPLETS ==========
+
+### Scénario 1: Journée complète d'un agent
+
+# Étape 1: Pointage arrivée (8h15)
+POST https://localhost:7104/api/PresencePersonnel/pointer-arrivee
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "idAgent": 1,
+  "heureArrivee": "08:15:00",
+  "modePointage": "Badge",
+  "idSite": 1
+}
+
+###
+
+# Étape 2: Pointage départ (17h30) - Utiliser l'ID de l'étape 1
+POST https://localhost:7104/api/PresencePersonnel/pointer-depart/1
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "heureDepart": "17:30:00"
+}
+
+###
+
+# Étape 3: Consulter les heures travaillées
+GET https://localhost:7104/api/PresencePersonnel/1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### Scénario 2: Absence justifiée
+
+# Étape 1: Marquer comme absent (manuellement par RH)
+POST https://localhost:7104/api/PresencePersonnel
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "idAgent": 1,
+  "typePersonnel": "Agent",
+  "datePresence": "2025-11-14",
+  "heureArrivee": "00:00:00",
+  "statutPresence": "Absent",
+  "modePointage": "Manuel"
+}
+
+###
+
+# Étape 2: Justifier l'absence
+POST https://localhost:7104/api/PresencePersonnel/justifier/2
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "motif": "Maladie - Grippe",
+  "documentJustificatifUrl": "https://example.com/certificat.pdf"
+}
+
+###
+
+### Scénario 3: Retard avec justification
+
+# Étape 1: Pointage en retard (9h45 au lieu de 8h00)
+POST https://localhost:7104/api/PresencePersonnel/pointer-arrivee
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "idAgent": 2,
+  "heureArrivee": "09:45:00",
+  "statutPresence": "Retard",
+  "minutesRetard": 105,
+  "modePointage": "Manuel",
+  "idSite": 1
+}
+
+###
+
+# Étape 2: Justifier le retard
+POST https://localhost:7104/api/PresencePersonnel/justifier/3
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "motif": "Embouteillage exceptionnel sur l'avenue principale"
+}
+
+###
+
+### ========== 12. TESTS DE VALIDATION ==========
+
+### Test 1: Impossible de pointer deux fois le même jour
+POST https://localhost:7104/api/PresencePersonnel/pointer-arrivee
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "idAgent": 1,
+  "heureArrivee": "08:30:00",
+  "modePointage": "Manuel",
+  "idSite": 1
+}
+
+### Résultat attendu: Erreur "Vous avez déjà pointé votre arrivée aujourd'hui"
+
+###
+
+### Test 2: Impossible de pointer le départ sans avoir pointé l'arrivée
+POST https://localhost:7104/api/PresencePersonnel/pointer-depart/999
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "heureDepart": "17:00:00"
+}
+
+### Résultat attendu: Erreur "Présence introuvable"
+
+###
+
+### Test 3: Badge inconnu
+POST https://localhost:7104/api/PresencePersonnel/pointer-badge
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "numeroBadge": "BADGE_INEXISTANT",
+  "heure": "08:00:00",
+  "typePointage": "Arrivee",
+  "idSite": 1
+}
+
+### Résultat attendu: Erreur "Aucun personnel trouvé avec le badge"
+
+###
+

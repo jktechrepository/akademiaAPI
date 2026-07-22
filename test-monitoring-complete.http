@@ -1,0 +1,252 @@
+### ========================================
+### 🧪 TESTS COMPLETS DU SYSTÈME DE MONITORING
+### PACK 1 + PACK 2
+### ========================================
+### Date: 11 Octobre 2025
+
+@baseUrl = https://localhost:7104
+
+### ========================================
+### 🏥 HEALTH CHECKS (PACK 2)
+### ========================================
+
+### TEST 1: Health Check Global (JSON détaillé)
+# @name healthCheck
+GET {{baseUrl}}/health HTTP/1.1
+Content-Type: application/json
+
+### ✅ Réponse attendue:
+### {
+###   "status": "Healthy",
+###   "totalDuration": "00:00:00.123",
+###   "entries": {
+###     "database": { "status": "Healthy", "description": "MySQL connection successful" },
+###     "firebase": { "status": "Healthy", "description": "Firebase initialized" }
+###   }
+### }
+
+
+### TEST 2: Health Check Live (Pour Load Balancers)
+# @name healthLive
+GET {{baseUrl}}/health/live HTTP/1.1
+
+### ✅ Réponse attendue:
+### HTTP 200 OK
+### "Healthy"
+
+
+### TEST 3: Health Check Ready (Database uniquement)
+# @name healthReady
+GET {{baseUrl}}/health/ready HTTP/1.1
+Content-Type: application/json
+
+### ✅ Réponse attendue:
+### {
+###   "status": "Healthy",
+###   "entries": {
+###     "database": { "status": "Healthy" }
+###   }
+### }
+
+
+### ========================================
+### 📊 MÉTRIQUES DE PERFORMANCE (PACK 2)
+### ========================================
+
+### TEST 4: Récupérer toutes les métriques
+# @name getAllMetrics
+GET {{baseUrl}}/api/metrics HTTP/1.1
+Content-Type: application/json
+
+### ✅ Réponse attendue:
+### {
+###   "summary": {
+###     "totalEndpoints": X,
+###     "totalRequests": Y,
+###     "overallSuccessRate": Z%
+###   },
+###   "endpoints": [...]
+### }
+
+
+### TEST 5: Récupérer le résumé des métriques
+# @name getMetricsSummary
+GET {{baseUrl}}/api/metrics/summary HTTP/1.1
+Content-Type: application/json
+
+### ✅ Réponse attendue:
+### {
+###   "topEndpoints": [...],
+###   "slowestEndpoints": [...],
+###   "errorProneEndpoints": [...]
+### }
+
+
+### TEST 6: Métriques pour un endpoint spécifique
+# @name getEndpointMetrics
+GET {{baseUrl}}/api/metrics/endpoint?method=GET&path=/health HTTP/1.1
+Content-Type: application/json
+
+
+### ========================================
+### 🧪 GÉNÉRATION DE TRAFIC POUR TESTER LES MÉTRIQUES
+### ========================================
+
+### TEST 7: Appel à un endpoint existant (success)
+GET {{baseUrl}}/api/Etudiant/paged?pageNumber=1&pageSize=5 HTTP/1.1
+Content-Type: application/json
+
+
+### TEST 8: Appel à un autre endpoint
+GET {{baseUrl}}/api/Role HTTP/1.1
+Content-Type: application/json
+
+
+### TEST 9: Appel à un endpoint inexistant (404)
+GET {{baseUrl}}/api/NonExistent HTTP/1.1
+
+
+### TEST 10: Vérifier les métriques après trafic
+GET {{baseUrl}}/api/metrics HTTP/1.1
+Content-Type: application/json
+
+
+### ========================================
+### 🔄 CORRELATION ID (PACK 2)
+### ========================================
+
+### TEST 11: Requête SANS Correlation ID (sera généré automatiquement)
+# @name withoutCorrelationId
+GET {{baseUrl}}/api/Role HTTP/1.1
+
+### ✅ Vérifier que le header X-Correlation-ID est présent dans la réponse
+
+
+### TEST 12: Requête AVEC Correlation ID personnalisé
+# @name withCorrelationId
+GET {{baseUrl}}/api/Role HTTP/1.1
+X-Correlation-ID: TEST-12345-CUSTOM
+
+
+### ========================================
+### ❌ TEST DE GESTION D'ERREURS (PACK 1)
+### ========================================
+
+### TEST 13: Erreur 404 (Resource Not Found)
+# @name error404
+GET {{baseUrl}}/api/Etudiant/999999 HTTP/1.1
+
+### ✅ Réponse attendue:
+### {
+###   "type": "...",
+###   "title": "Ressource introuvable",
+###   "status": 404,
+###   "detail": "...",
+###   "instance": "/api/Etudiant/999999",
+###   "correlationId": "..."
+### }
+
+
+### TEST 14: Vérifier que l'erreur est dans les métriques
+GET {{baseUrl}}/api/metrics/summary HTTP/1.1
+
+### ✅ Vérifier errorProneEndpoints
+
+
+### ========================================
+### 🔄 RESET DES MÉTRIQUES
+### ========================================
+
+### TEST 15: Réinitialiser toutes les métriques
+# @name resetMetrics
+POST {{baseUrl}}/api/metrics/reset HTTP/1.1
+
+### ✅ Réponse attendue:
+### {
+###   "message": "Toutes les métriques ont été réinitialisées",
+###   "timestamp": "..."
+### }
+
+
+### TEST 16: Vérifier que les métriques sont vides
+GET {{baseUrl}}/api/metrics HTTP/1.1
+
+
+### ========================================
+### 📋 LOGS (PACK 1)
+### ========================================
+
+### Les logs sont automatiquement générés:
+### 1. Console - logs colorés en temps réel
+### 2. Fichiers - logs/log-YYYYMMDD.txt
+### 3. Fichiers d'erreurs - logs/errors-YYYYMMDD.txt
+### 4. MySQL - table Logs (warnings et erreurs uniquement)
+
+### Pour consulter les logs:
+### - Regardez la console de l'application
+### - Ouvrez logs/log-20251011.txt
+### - Requête SQL: SELECT * FROM Logs ORDER BY Id DESC LIMIT 50;
+
+
+### ========================================
+### 🎯 TEST COMPLET DE BOUT EN BOUT
+### ========================================
+
+### TEST 17: Séquence complète
+# 1. Vérifier la santé
+GET {{baseUrl}}/health HTTP/1.1
+
+###
+
+# 2. Faire quelques requêtes
+GET {{baseUrl}}/api/Etudiant/paged?pageNumber=1&pageSize=10 HTTP/1.1
+
+###
+
+GET {{baseUrl}}/api/Role HTTP/1.1
+
+###
+
+# 3. Consulter les métriques
+GET {{baseUrl}}/api/metrics/summary HTTP/1.1
+
+###
+
+# 4. Vérifier la corrélation dans les logs
+GET {{baseUrl}}/api/Etudiant/paged?pageNumber=2&pageSize=5 HTTP/1.1
+X-Correlation-ID: END-TO-END-TEST
+
+### ✅ Vérifier dans les logs que END-TO-END-TEST apparaît
+
+
+### ========================================
+### 📊 SWAGGER DOCUMENTATION
+### ========================================
+
+### TEST 18: Accéder à la documentation Swagger
+# Ouvrir dans le navigateur: https://localhost:7104/swagger
+
+### ========================================
+### ✅ CHECKLIST DE VALIDATION
+### ========================================
+
+### PACK 1 - FONDATIONS:
+### ✅ Logs structurés visibles dans la console
+### ✅ Fichiers de logs créés dans logs/
+### ✅ Request Logging (temps de réponse affiché)
+### ✅ Exception Handling (erreurs gérées proprement)
+### ✅ Logs MySQL (table Logs créée)
+
+### PACK 2 - PRODUCTION READY:
+### ✅ Health Checks fonctionnels (/health)
+### ✅ Métriques collectées (/api/metrics)
+### ✅ Correlation ID dans les headers
+### ✅ Dashboard des métriques accessible
+### ✅ Firebase health check opérationnel
+### ✅ Database health check opérationnel
+
+### ========================================
+### 🎉 SUCCÈS!
+### Le système de monitoring complet est opérationnel!
+### ========================================
+

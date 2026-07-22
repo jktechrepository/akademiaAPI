@@ -1,0 +1,345 @@
+### 🔐 AUTHENTIFICATION (Nécessaire pour les tests)
+### Authentifier d'abord pour obtenir un token JWT
+POST https://localhost:7104/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "identifiant": "superadmin@akademia.cd",
+  "motDePasse": "Super-Admin"
+}
+
+### Copier le token reçu et le coller dans les requêtes ci-dessous
+### Authorization: Bearer VOTRE_TOKEN_ICI
+
+###############################################################################
+###                        TESTS API AGENT                                  ###
+###############################################################################
+
+### ========== 1. CRUD DE BASE ==========
+
+### GET: Récupérer tous les agents
+GET https://localhost:7104/api/Agent
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Récupérer tous les agents avec comptes utilisateur
+GET https://localhost:7104/api/Agent/with-accounts
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Récupérer un agent par ID
+GET https://localhost:7104/api/Agent/1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Récupérer un agent par matricule
+GET https://localhost:7104/api/Agent/matricule/AG001
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### POST: Créer un agent (sans compte utilisateur)
+POST https://localhost:7104/api/Agent
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "matricule": "AG001",
+  "nom": "Dupont",
+  "postnom": "Kabongo",
+  "prenom": "Jean",
+  "genre": "M",
+  "dateNaissance": "1990-05-15",
+  "lieuNaissance": "Kinshasa",
+  "telephone": "+243811223344",
+  "email": "jean.dupont@akademia.cd",
+  "etatCivil": "Marié",
+  "typeAgent": "Administratif",
+  "fonction": "Directeur RH",
+  "departement": "Ressources Humaines",
+  "typeContrat": "CDI",
+  "dateEmbauche": "2023-01-15",
+  "niveauEtudes": "Licence",
+  "diplome": "Licence en Gestion RH",
+  "competences": "Management, Droit du travail",
+  "contactUrgence": "Marie Dupont - +243999887766",
+  "idUniversite": 1,
+  "idSite": 1,
+  "province": "Kinshasa",
+  "ville": "Kinshasa",
+  "commune": "Gombe",
+  "quartier": "Centre",
+  "avenue": "Avenue de la Liberté",
+  "numero": "10"
+}
+
+###
+
+### POST: Créer un agent avec compte utilisateur automatique
+POST https://localhost:7104/api/Agent/with-account?motDePasse=Agent123!
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "matricule": "AG002",
+  "nom": "Martin",
+  "postnom": "Mbemba",
+  "prenom": "Marie",
+  "genre": "F",
+  "dateNaissance": "1992-08-20",
+  "lieuNaissance": "Kinshasa",
+  "telephone": "+243998877665",
+  "email": "marie.martin@akademia.cd",
+  "etatCivil": "Célibataire",
+  "typeAgent": "Comptabilité",
+  "fonction": "Comptable",
+  "departement": "Finances",
+  "typeContrat": "CDI",
+  "dateEmbauche": "2024-01-10",
+  "niveauEtudes": "Master",
+  "diplome": "Master en Comptabilité",
+  "competences": "Comptabilité générale, Fiscalité",
+  "idUniversite": 1,
+  "idSite": 1,
+  "province": "Kinshasa",
+  "ville": "Kinshasa",
+  "commune": "Gombe"
+}
+
+###
+
+### PUT: Mettre à jour un agent
+PUT https://localhost:7104/api/Agent/1
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+{
+  "idAgent": 1,
+  "matricule": "AG001",
+  "nom": "Dupont",
+  "postnom": "Kabongo",
+  "prenom": "Jean",
+  "genre": "M",
+  "dateNaissance": "1990-05-15",
+  "fonction": "Directeur Général RH",
+  "departement": "Ressources Humaines",
+  "telephone": "+243811223344",
+  "email": "jean.dupont@akademia.cd",
+  "typeAgent": "Administratif",
+  "typeContrat": "CDI",
+  "dateEmbauche": "2023-01-15",
+  "idUniversite": 1,
+  "idSite": 1,
+  "province": "Kinshasa",
+  "ville": "Kinshasa",
+  "commune": "Gombe"
+}
+
+###
+
+### DELETE: Désactiver un agent (soft delete)
+DELETE https://localhost:7104/api/Agent/1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### ========== 2. RECHERCHES SPÉCIFIQUES ==========
+
+### GET: Agents d'une université
+GET https://localhost:7104/api/Agent/universite/1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Agents d'un site
+GET https://localhost:7104/api/Agent/site/1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Agents par type
+GET https://localhost:7104/api/Agent/type/Administratif
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Agents par fonction
+GET https://localhost:7104/api/Agent/fonction/Directeur
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Agents par département
+GET https://localhost:7104/api/Agent/departement/RH
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Agents par type de contrat
+GET https://localhost:7104/api/Agent/contrat/CDI
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Recherche d'agents
+GET https://localhost:7104/api/Agent/search?searchTerm=jean
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Agents actifs
+GET https://localhost:7104/api/Agent/actifs
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Agents inactifs
+GET https://localhost:7104/api/Agent/inactifs
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Contrats expirant dans 30 jours
+GET https://localhost:7104/api/Agent/contrats-expirants?joursAvance=30
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### ========== 3. STATISTIQUES ==========
+
+### GET: Statistiques par type d'agent
+GET https://localhost:7104/api/Agent/statistiques/types
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Nombre d'agents par université
+GET https://localhost:7104/api/Agent/statistiques/universite/1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### GET: Nombre d'agents par site
+GET https://localhost:7104/api/Agent/statistiques/site/1
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+###
+
+### ========== 4. BULK OPERATIONS ==========
+
+### POST: Création en masse d'agents (sans comptes)
+POST https://localhost:7104/api/Agent/bulk
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+[
+  {
+    "matricule": "AG003",
+    "nom": "Lukaku",
+    "prenom": "Joseph",
+    "postnom": "Mbala",
+    "genre": "M",
+    "dateNaissance": "1988-03-10",
+    "typeAgent": "Sécurité",
+    "fonction": "Chef de la sécurité",
+    "departement": "Sécurité",
+    "typeContrat": "CDI",
+    "dateEmbauche": "2022-06-01",
+    "telephone": "+243822334455",
+    "email": "joseph.lukaku@akademia.cd",
+    "idUniversite": 1,
+    "idSite": 1,
+    "province": "Kinshasa",
+    "ville": "Kinshasa",
+    "commune": "Gombe"
+  },
+  {
+    "matricule": "AG004",
+    "nom": "Kongo",
+    "prenom": "Claire",
+    "postnom": "Nsimba",
+    "genre": "F",
+    "dateNaissance": "1995-07-25",
+    "typeAgent": "Secrétariat",
+    "fonction": "Secrétaire",
+    "departement": "Administration",
+    "typeContrat": "CDD",
+    "dateEmbauche": "2024-09-01",
+    "dateFinContrat": "2025-08-31",
+    "telephone": "+243844556677",
+    "email": "claire.kongo@akademia.cd",
+    "idUniversite": 1,
+    "idSite": 1,
+    "province": "Kinshasa",
+    "ville": "Kinshasa",
+    "commune": "Gombe"
+  }
+]
+
+###
+
+### POST: Création en masse d'agents avec comptes utilisateurs
+POST https://localhost:7104/api/Agent/bulk-with-accounts?defaultPassword=Akademia2025!
+Content-Type: application/json
+Authorization: Bearer VOTRE_TOKEN_ICI
+
+[
+  {
+    "matricule": "AG005",
+    "nom": "Tshala",
+    "prenom": "Pierre",
+    "postnom": "Muana",
+    "genre": "M",
+    "dateNaissance": "1987-12-15",
+    "typeAgent": "Technique",
+    "fonction": "Technicien IT",
+    "departement": "Informatique",
+    "typeContrat": "CDI",
+    "dateEmbauche": "2023-03-01",
+    "telephone": "+243877889900",
+    "email": "pierre.tshala@akademia.cd",
+    "idUniversite": 1,
+    "idSite": 1,
+    "province": "Kinshasa",
+    "ville": "Kinshasa",
+    "commune": "Gombe"
+  },
+  {
+    "matricule": "AG006",
+    "nom": "Mbuyi",
+    "prenom": "Grace",
+    "postnom": "Kalala",
+    "genre": "F",
+    "dateNaissance": "1993-04-30",
+    "typeAgent": "Bibliothèque",
+    "fonction": "Bibliothécaire",
+    "departement": "Documentation",
+    "typeContrat": "CDI",
+    "dateEmbauche": "2024-02-01",
+    "telephone": "+243899001122",
+    "email": "grace.mbuyi@akademia.cd",
+    "idUniversite": 1,
+    "idSite": 1,
+    "province": "Kinshasa",
+    "ville": "Kinshasa",
+    "commune": "Gombe"
+  }
+]
+
+###
+
+### ========== 5. UTILITAIRES ==========
+
+### GET: Liste des types d'agents disponibles
+GET https://localhost:7104/api/Agent/types-disponibles
+
+###
+
+### GET: Liste des types de contrat disponibles
+GET https://localhost:7104/api/Agent/types-contrat-disponibles
+
+###
+

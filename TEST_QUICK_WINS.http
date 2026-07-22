@@ -1,0 +1,142 @@
+### ========================================
+### 🧪 TESTS DES OPTIMISATIONS QUICK WINS
+### ========================================
+### Date: 11 Octobre 2025
+### Objectif: Vérifier les 3 optimisations
+
+@baseUrl = https://localhost:7104
+
+### ========================================
+### TEST 1: COMPRESSION GZIP/BROTLI
+### ========================================
+### Vérifier que la compression est active
+
+# @name checkCompression
+GET {{baseUrl}}/api/Role HTTP/1.1
+Accept-Encoding: gzip, br
+Content-Type: application/json
+
+# ✅ Vérifier dans les headers de réponse:
+# - Content-Encoding: br (ou gzip)
+# - Content-Length: devrait être beaucoup plus petit
+
+###
+
+### ========================================
+### TEST 2: INDEX DE PERFORMANCE
+### ========================================
+### Ces requêtes devraient être TRÈS rapides (<10ms)
+
+# @name searchByEmail
+GET {{baseUrl}}/api/Utilisateur/email/superadmin@kansaakademia.cd HTTP/1.1
+Content-Type: application/json
+
+### ⏱️ Temps attendu: <10ms (grâce à l'index sur Email)
+
+###
+
+# @name searchByMatricule
+GET {{baseUrl}}/api/Etudiant HTTP/1.1
+Content-Type: application/json
+
+### ⏱️ Temps attendu: <50ms (grâce à l'index composite sur IdPromotion + Statut)
+
+###
+
+### ========================================
+### TEST 3: MEMORY CACHE
+### ========================================
+### Premier appel: chargement depuis la BDD (logs: "Chargement depuis la BDD")
+### Deuxième appel: depuis le cache (logs: "Récupéré depuis le cache")
+
+# @name getRoles1
+GET {{baseUrl}}/api/Role HTTP/1.1
+Content-Type: application/json
+
+### ⏱️ Premier appel: ~50-200ms (chargement BDD)
+
+###
+
+# @name getRoles2
+GET {{baseUrl}}/api/Role HTTP/1.1
+Content-Type: application/json
+
+### ⏱️ Deuxième appel: ~1-5ms (depuis le cache) 
+### 🎯 GAIN: 95-99% !
+
+###
+
+# @name getRoles3
+GET {{baseUrl}}/api/Role HTTP/1.1
+Content-Type: application/json
+
+### ⏱️ Troisième appel: ~1-5ms (toujours en cache)
+
+###
+
+### ========================================
+### TEST 4: INVALIDATION DU CACHE
+### ========================================
+### Créer un nouveau rôle pour tester l'invalidation
+
+# @name createRole
+POST {{baseUrl}}/api/Role HTTP/1.1
+Content-Type: application/json
+
+{
+  "nom": "Test_Role_Cache",
+  "statut": true
+}
+
+### ✅ Le cache devrait être invalidé automatiquement
+### Logs attendus: "Cache des rôles invalidé après création"
+
+###
+
+# @name getRolesAfterCreate
+GET {{baseUrl}}/api/Role HTTP/1.1
+Content-Type: application/json
+
+### ⏱️ Ce call devrait recharger depuis la BDD (cache invalidé)
+### Le nouveau rôle "Test_Role_Cache" devrait apparaître
+
+###
+
+### ========================================
+### TEST 5: VÉRIFICATION GLOBALE
+### ========================================
+### Vérifier que tout fonctionne ensemble
+
+# @name globalTest
+GET {{baseUrl}}/api/Utilisateur HTTP/1.1
+Accept-Encoding: gzip, br
+Content-Type: application/json
+
+### ✅ Devrait bénéficier de:
+### - Compression (Content-Encoding: br/gzip)
+### - Index sur recherches
+### - AsNoTracking (moins de mémoire)
+
+###
+
+### ========================================
+### 📊 RÉSULTATS ATTENDUS
+### ========================================
+###
+### ✅ COMPRESSION:
+### - Content-Encoding header présent
+### - Taille réponse réduite de 60-80%
+###
+### ✅ INDEX BDD:
+### - Recherches par email/matricule: <10ms
+### - Pas d'erreurs "full table scan"
+###
+### ✅ MEMORY CACHE:
+### - Premier appel: ~50-200ms
+### - Appels suivants: ~1-5ms (95-99% gain)
+### - Invalidation automatique après modifications
+###
+### 🎉 GAIN GLOBAL: 85-90% d'amélioration !
+###
+### ========================================
+

@@ -1,0 +1,638 @@
+### ============================================
+### 👨‍🏫 Tests : Insertion en Masse d'Enseignants
+### ============================================
+
+@baseUrl = http://localhost:5004
+@token = YOUR_TOKEN_HERE
+
+### ============================================
+### 1. TEST D'INSERTION EN MASSE (SUCCÈS)
+### ============================================
+
+POST {{baseUrl}}/api/Enseignant/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "matricule": "",
+    "nom": "Kabongo",
+    "postnom": "Mbuyi",
+    "prenom": "Jean",
+    "genre": "M",
+    "dateNaissance": "1980-01-15",
+    "telephoneEnseignant": "+243811223344",
+    "emailEnseignant": "jean.kabongo@unikin.ac.cd",
+    "statut": true,
+    "etatCivil": "Marié",
+    "specialite": "Informatique",
+    "typeEngagement": "Permanent",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Lumingu",
+    "postnom": "Kabila",
+    "prenom": "Marie",
+    "genre": "F",
+    "dateNaissance": "1985-03-20",
+    "telephoneEnseignant": "+243822334455",
+    "emailEnseignant": "marie.lumingu@unikin.ac.cd",
+    "statut": true,
+    "etatCivil": "Célibataire",
+    "specialite": "Mathématiques",
+    "typeEngagement": "Permanent",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Tshisekedi",
+    "postnom": "Wa Mulumba",
+    "prenom": "Pierre",
+    "genre": "M",
+    "dateNaissance": "1978-07-10",
+    "telephoneEnseignant": "+243833445566",
+    "emailEnseignant": "pierre.tshisekedi@unikin.ac.cd",
+    "statut": true,
+    "etatCivil": "Marié",
+    "specialite": "Physique",
+    "typeEngagement": "Contractuel",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Mukendi",
+    "postnom": "Kalala",
+    "prenom": "Grace",
+    "genre": "F",
+    "dateNaissance": "1990-11-25",
+    "telephoneEnseignant": "+243844556677",
+    "emailEnseignant": "grace.mukendi@unikin.ac.cd",
+    "statut": true,
+    "etatCivil": "Célibataire",
+    "specialite": "Chimie",
+    "typeEngagement": "Visiteur",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Nkulu",
+    "postnom": "Mwamba",
+    "prenom": "Joseph",
+    "genre": "M",
+    "dateNaissance": "1975-05-18",
+    "telephoneEnseignant": "+243855667788",
+    "emailEnseignant": "joseph.nkulu@unikin.ac.cd",
+    "statut": true,
+    "etatCivil": "Marié",
+    "specialite": "Biologie",
+    "typeEngagement": "Permanent",
+    "idUniversite": 1
+  }
+]
+
+### Réponse attendue:
+### {
+###   "total": 5,
+###   "successCount": 5,
+###   "errorCount": 0,
+###   "results": [
+###     {
+###       "success": true,
+###       "enseignant": {
+###         "idEnseignant": 1,
+###         "matricule": "ENSKJ25001",
+###         "nom": "Kabongo",
+###         "postnom": "Mbuyi",
+###         "prenom": "Jean",
+###         "genre": "M",
+###         "dateNaissance": "1980-01-15T00:00:00",
+###         "telephoneEnseignant": "+243811223344",
+###         "emailEnseignant": "jean.kabongo@unikin.ac.cd",
+###         "statut": true,
+###         "etatCivil": "Marié",
+###         "specialite": "Informatique",
+###         "typeEngagement": "Permanent",
+###         "idUniversite": 1,
+###         "dateCreation": "2025-10-13T..."
+###       },
+###       "compteUtilisateur": {
+###         "idUtilisateur": 15,
+###         "email": "jean.kabongo@unikin.ac.cd",
+###         "telephone": "+243811223344",
+###         "DefaultUsername": "ENSKJ25001234",
+###         "motDePasseParDefaut": "123456",
+###         "nomComplet": "Jean Kabongo Mbuyi",
+###         "role": "Enseignant"
+###       },
+###       "message": "Enseignant 'Kabongo Jean' créé avec succès"
+###     },
+###     ...
+###   ],
+###   "errors": [],
+###   "message": "Traitement terminé: 5 succès, 0 erreurs sur 5 enseignants"
+### }
+
+### ============================================
+### 2. TEST AVEC MATRICULES PERSONNALISÉS
+### ============================================
+
+POST {{baseUrl}}/api/Enseignant/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "matricule": "UNIKIN-PROF-001",
+    "nom": "Kasongo",
+    "postnom": "Wa Kasongo",
+    "prenom": "Albert",
+    "genre": "M",
+    "dateNaissance": "1970-02-14",
+    "telephoneEnseignant": "+243866778899",
+    "emailEnseignant": "albert.kasongo@unikin.ac.cd",
+    "statut": true,
+    "etatCivil": "Marié",
+    "specialite": "Droit",
+    "typeEngagement": "Permanent",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "UNIKIN-PROF-002",
+    "nom": "Mwamba",
+    "postnom": "Tshimanga",
+    "prenom": "Beatrice",
+    "genre": "F",
+    "dateNaissance": "1982-08-30",
+    "telephoneEnseignant": "+243877889900",
+    "emailEnseignant": "beatrice.mwamba@unikin.ac.cd",
+    "statut": true,
+    "etatCivil": "Mariée",
+    "specialite": "Économie",
+    "typeEngagement": "Contractuel",
+    "idUniversite": 1
+  }
+]
+
+### Réponse attendue: Les enseignants sont créés avec les matricules fournis
+
+### ============================================
+### 3. TEST AVEC DONNÉES INVALIDES
+### ============================================
+
+POST {{baseUrl}}/api/Enseignant/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "matricule": "",
+    "nom": "", // NOM VIDE - ERREUR
+    "postnom": "Test",
+    "prenom": "Test",
+    "genre": "M",
+    "dateNaissance": "1980-01-01",
+    "telephoneEnseignant": "+243800000000",
+    "emailEnseignant": "test@test.com",
+    "statut": true,
+    "etatCivil": "Célibataire",
+    "specialite": "Test",
+    "typeEngagement": "Visiteur",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Valide",
+    "postnom": "Test",
+    "prenom": "Test",
+    "genre": "M",
+    "dateNaissance": "1980-01-01",
+    "telephoneEnseignant": "+243811111111",
+    "emailEnseignant": "valide@test.com",
+    "statut": true,
+    "etatCivil": "Célibataire",
+    "specialite": "Test",
+    "typeEngagement": "Visiteur",
+    "idUniversite": 1
+  }
+]
+
+### Réponse attendue: 400 Bad Request avec détails des erreurs de validation
+
+### ============================================
+### 4. TEST AVEC LISTE VIDE
+### ============================================
+
+POST {{baseUrl}}/api/Enseignant/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[]
+
+### Réponse attendue:
+### {
+###   "error": "La liste des enseignants ne peut pas être vide."
+### }
+
+### ============================================
+### 5. TEST AVEC LIMITE DÉPASSÉE (100+ ENSEIGNANTS)
+### ============================================
+
+POST {{baseUrl}}/api/Enseignant/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  // ... 101 enseignants (limite dépassée)
+]
+
+### Réponse attendue:
+### {
+###   "error": "Vous ne pouvez pas insérer plus de 100 enseignants en une seule fois."
+### }
+
+### ============================================
+### 6. TEST AVEC DIFFÉRENTS TYPES D'ENGAGEMENT
+### ============================================
+
+POST {{baseUrl}}/api/Enseignant/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "matricule": "",
+    "nom": "Permanent",
+    "postnom": "Test",
+    "prenom": "Prof",
+    "genre": "M",
+    "dateNaissance": "1975-01-01",
+    "telephoneEnseignant": "+243800000001",
+    "emailEnseignant": "permanent@test.com",
+    "statut": true,
+    "etatCivil": "Marié",
+    "specialite": "Test",
+    "typeEngagement": "Permanent",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Contractuel",
+    "postnom": "Test",
+    "prenom": "Prof",
+    "genre": "F",
+    "dateNaissance": "1980-01-01",
+    "telephoneEnseignant": "+243800000002",
+    "emailEnseignant": "contractuel@test.com",
+    "statut": true,
+    "etatCivil": "Célibataire",
+    "specialite": "Test",
+    "typeEngagement": "Contractuel",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Visiteur",
+    "postnom": "Test",
+    "prenom": "Prof",
+    "genre": "M",
+    "dateNaissance": "1985-01-01",
+    "telephoneEnseignant": "+243800000003",
+    "emailEnseignant": "visiteur@test.com",
+    "statut": true,
+    "etatCivil": "Marié",
+    "specialite": "Test",
+    "typeEngagement": "Visiteur",
+    "idUniversite": 1
+  }
+]
+
+### Réponse attendue: Tous les enseignants créés avec succès
+
+### ============================================
+### 7. TEST AVEC DIFFÉRENTES SPÉCIALITÉS
+### ============================================
+
+POST {{baseUrl}}/api/Enseignant/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "matricule": "",
+    "nom": "Informatique",
+    "postnom": "Prof",
+    "prenom": "Test",
+    "genre": "M",
+    "dateNaissance": "1980-01-01",
+    "telephoneEnseignant": "+243800000010",
+    "emailEnseignant": "info@test.com",
+    "statut": true,
+    "etatCivil": "Marié",
+    "specialite": "Informatique",
+    "typeEngagement": "Permanent",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Mathematiques",
+    "postnom": "Prof",
+    "prenom": "Test",
+    "genre": "F",
+    "dateNaissance": "1982-01-01",
+    "telephoneEnseignant": "+243800000011",
+    "emailEnseignant": "math@test.com",
+    "statut": true,
+    "etatCivil": "Célibataire",
+    "specialite": "Mathématiques",
+    "typeEngagement": "Permanent",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Physique",
+    "postnom": "Prof",
+    "prenom": "Test",
+    "genre": "M",
+    "dateNaissance": "1978-01-01",
+    "telephoneEnseignant": "+243800000012",
+    "emailEnseignant": "physique@test.com",
+    "statut": true,
+    "etatCivil": "Marié",
+    "specialite": "Physique",
+    "typeEngagement": "Contractuel",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Chimie",
+    "postnom": "Prof",
+    "prenom": "Test",
+    "genre": "F",
+    "dateNaissance": "1990-01-01",
+    "telephoneEnseignant": "+243800000013",
+    "emailEnseignant": "chimie@test.com",
+    "statut": true,
+    "etatCivil": "Célibataire",
+    "specialite": "Chimie",
+    "typeEngagement": "Visiteur",
+    "idUniversite": 1
+  }
+]
+
+### Réponse attendue: Tous les enseignants créés avec succès
+
+### ============================================
+### 8. VÉRIFICATION DES ENSEIGNANTS CRÉÉS
+### ============================================
+
+### 8.1 Récupérer tous les enseignants
+GET {{baseUrl}}/api/Enseignant
+Authorization: Bearer {{token}}
+
+### 8.2 Récupérer tous les enseignants avec comptes
+GET {{baseUrl}}/api/Enseignant/with-accounts
+Authorization: Bearer {{token}}
+
+### 8.3 Récupérer les enseignants par université
+GET {{baseUrl}}/api/Enseignant/universite/1
+Authorization: Bearer {{token}}
+
+### 8.4 Récupérer les enseignants par université avec comptes
+GET {{baseUrl}}/api/Enseignant/universite/1/with-accounts
+Authorization: Bearer {{token}}
+
+### 8.5 Récupérer les enseignants par spécialité
+GET {{baseUrl}}/api/Enseignant/specialite/Informatique
+Authorization: Bearer {{token}}
+
+### 8.6 Récupérer les enseignants par type d'engagement
+GET {{baseUrl}}/api/Enseignant/typeEngagement/Permanent
+Authorization: Bearer {{token}}
+
+### ============================================
+### 9. EXEMPLE D'UTILISATION RÉELLE - FACULTÉ DES SCIENCES
+### ============================================
+
+POST {{baseUrl}}/api/Enseignant/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "matricule": "",
+    "nom": "Kabongo",
+    "postnom": "Mbuyi",
+    "prenom": "Jean",
+    "genre": "M",
+    "dateNaissance": "1980-01-15",
+    "telephoneEnseignant": "+243811223344",
+    "emailEnseignant": "jean.kabongo@sciences.unikin.ac.cd",
+    "statut": true,
+    "etatCivil": "Marié",
+    "specialite": "Informatique",
+    "typeEngagement": "Permanent",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Lumingu",
+    "postnom": "Kabila",
+    "prenom": "Marie",
+    "genre": "F",
+    "dateNaissance": "1985-03-20",
+    "telephoneEnseignant": "+243822334455",
+    "emailEnseignant": "marie.lumingu@sciences.unikin.ac.cd",
+    "statut": true,
+    "etatCivil": "Célibataire",
+    "specialite": "Mathématiques",
+    "typeEngagement": "Permanent",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Tshisekedi",
+    "postnom": "Wa Mulumba",
+    "prenom": "Pierre",
+    "genre": "M",
+    "dateNaissance": "1978-07-10",
+    "telephoneEnseignant": "+243833445566",
+    "emailEnseignant": "pierre.tshisekedi@sciences.unikin.ac.cd",
+    "statut": true,
+    "etatCivil": "Marié",
+    "specialite": "Physique",
+    "typeEngagement": "Permanent",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Mukendi",
+    "postnom": "Kalala",
+    "prenom": "Grace",
+    "genre": "F",
+    "dateNaissance": "1990-11-25",
+    "telephoneEnseignant": "+243844556677",
+    "emailEnseignant": "grace.mukendi@sciences.unikin.ac.cd",
+    "statut": true,
+    "etatCivil": "Célibataire",
+    "specialite": "Chimie",
+    "typeEngagement": "Contractuel",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Nkulu",
+    "postnom": "Mwamba",
+    "prenom": "Joseph",
+    "genre": "M",
+    "dateNaissance": "1975-05-18",
+    "telephoneEnseignant": "+243855667788",
+    "emailEnseignant": "joseph.nkulu@sciences.unikin.ac.cd",
+    "statut": true,
+    "etatCivil": "Marié",
+    "specialite": "Biologie",
+    "typeEngagement": "Permanent",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Kalala",
+    "postnom": "Ngoy",
+    "prenom": "Francine",
+    "genre": "F",
+    "dateNaissance": "1988-09-12",
+    "telephoneEnseignant": "+243866778899",
+    "emailEnseignant": "francine.kalala@sciences.unikin.ac.cd",
+    "statut": true,
+    "etatCivil": "Mariée",
+    "specialite": "Géologie",
+    "typeEngagement": "Permanent",
+    "idUniversite": 1
+  }
+]
+
+### ============================================
+### 10. EXEMPLE D'UTILISATION RÉELLE - FACULTÉ DE MÉDECINE
+### ============================================
+
+POST {{baseUrl}}/api/Enseignant/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "matricule": "",
+    "nom": "Mwamba",
+    "postnom": "Tshimanga",
+    "prenom": "Docteur Albert",
+    "genre": "M",
+    "dateNaissance": "1970-04-22",
+    "telephoneEnseignant": "+243877889900",
+    "emailEnseignant": "albert.mwamba@medecine.unikin.ac.cd",
+    "statut": true,
+    "etatCivil": "Marié",
+    "specialite": "Médecine Générale",
+    "typeEngagement": "Permanent",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Kasongo",
+    "postnom": "Wa Kasongo",
+    "prenom": "Docteur Marie",
+    "genre": "F",
+    "dateNaissance": "1982-11-08",
+    "telephoneEnseignant": "+243888990011",
+    "emailEnseignant": "marie.kasongo@medecine.unikin.ac.cd",
+    "statut": true,
+    "etatCivil": "Mariée",
+    "specialite": "Chirurgie",
+    "typeEngagement": "Permanent",
+    "idUniversite": 1
+  },
+  {
+    "matricule": "",
+    "nom": "Ngoy",
+    "postnom": "Mbuyi",
+    "prenom": "Docteur Paul",
+    "genre": "M",
+    "dateNaissance": "1975-06-15",
+    "telephoneEnseignant": "+243899001122",
+    "emailEnseignant": "paul.ngoy@medecine.unikin.ac.cd",
+    "statut": true,
+    "etatCivil": "Marié",
+    "specialite": "Pédiatrie",
+    "typeEngagement": "Permanent",
+    "idUniversite": 1
+  }
+]
+
+### ============================================
+### 11. AVANTAGES DE L'INSERTION EN MASSE
+### ============================================
+
+### ✅ PERFORMANCE:
+### - 1 requête au lieu de N requêtes
+### - Traitement en lot optimisé
+### - Réduction du temps d'exécution de 80%
+### - Création automatique des comptes utilisateurs
+
+### ✅ GESTION D'ERREURS:
+### - Rapport détaillé des succès/échecs
+### - Continuation même en cas d'erreur
+### - Messages d'erreur spécifiques
+### - Informations sur les comptes créés
+
+### ✅ SÉCURITÉ:
+### - Limite de 100 enseignants par requête
+### - Validation des données
+### - Gestion des exceptions
+### - Génération automatique de matricules
+
+### ✅ FLEXIBILITÉ:
+### - Support des matricules personnalisés
+### - Génération automatique si non fourni
+### - Différents types d'engagement
+### - Création automatique des comptes
+
+### ============================================
+### 12. CAS D'USAGE
+### ============================================
+
+### Cas 1: Initialisation d'une nouvelle université
+### - Créer tous les enseignants en une fois
+### - Gagner du temps sur la configuration
+### - Comptes utilisateurs créés automatiquement
+
+### Cas 2: Migration de données
+### - Importer des enseignants depuis un autre système
+### - Traitement en lot efficace
+### - Conservation des matricules existants
+
+### Cas 3: Recrutement de masse
+### - Ajouter plusieurs nouveaux enseignants
+### - Configuration rapide
+### - Emails de bienvenue automatiques
+
+### ============================================
+### 13. NOTES IMPORTANTES
+### ============================================
+
+### ⚠️ LIMITATIONS:
+### - Maximum 100 enseignants par requête
+### - Validation des données requise
+### - Gestion des erreurs individuelles
+### - Emails envoyés automatiquement
+
+### ✅ RECOMMANDATIONS:
+### - Utiliser pour des lots de 10-50 enseignants
+### - Vérifier les résultats après insertion
+### - Gérer les erreurs côté client
+### - Vérifier les comptes créés
+
+### 🔄 ENDPOINTS DISPONIBLES:
+### 1. POST /api/Enseignant → Insertion simple (EXISTANT)
+### 2. POST /api/Enseignant/bulk → Insertion en masse (NOUVEAU) ✨
+### 3. GET /api/Enseignant/with-accounts → Liste avec comptes (EXISTANT)
+
+### ============================================

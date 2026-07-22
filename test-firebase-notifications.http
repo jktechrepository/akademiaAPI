@@ -1,0 +1,263 @@
+### ===============================================
+### TEST FIREBASE CLOUD MESSAGING (FCM)
+### ===============================================
+### 
+### Ce fichier teste le système de notifications push Firebase
+### intégré à AkademiaAPI
+###
+### Prérequis :
+### 1. API lancée (dotnet run)
+### 2. Firebase initialisé (firebase-credentials.json)
+### 3. Au moins un utilisateur connecté avec un token FCM
+###
+### ===============================================
+
+@baseUrl = http://localhost:5004
+@tokenFCM = VOTRE_TOKEN_FCM_ICI
+@idUtilisateur = 1
+
+### ===============================================
+### 1. S'AUTHENTIFIER AVEC TOKEN FCM
+### ===============================================
+### Lors de la connexion, le token FCM est automatiquement enregistré
+
+POST {{baseUrl}}/api/Utilisateur/authentifier
+Content-Type: application/json
+
+{
+  "emailOuTelephone": "superadmin@kansaakademia.cd",
+  "motDePasse": "Super-Admin",
+  "fcmToken": "{{tokenFCM}}",
+  "deviceType": "Android",
+  "deviceModel": "Samsung Galaxy S21",
+  "osVersion": "Android 12"
+}
+
+### ===============================================
+### RÉPONSE ATTENDUE
+### ===============================================
+### Le token FCM est enregistré en arrière-plan
+### Logs console : "Token FCM enregistré pour l'utilisateur X"
+
+### ===============================================
+### 2. ENREGISTRER UN DEVICE MANUELLEMENT
+### ===============================================
+### Alternative : Enregistrer le device séparément
+
+POST {{baseUrl}}/api/UserDevice/register
+Content-Type: application/json
+
+{
+  "idUtilisateur": {{idUtilisateur}},
+  "fcmToken": "{{tokenFCM}}",
+  "deviceType": "iOS",
+  "deviceModel": "iPhone 14 Pro",
+  "osVersion": "iOS 16.2"
+}
+
+### ===============================================
+### 3. RÉCUPÉRER LES DEVICES D'UN UTILISATEUR
+### ===============================================
+
+GET {{baseUrl}}/api/UserDevice/utilisateur/{{idUtilisateur}}
+
+### ===============================================
+### 4. RÉCUPÉRER TOUS LES DEVICES
+### ===============================================
+
+GET {{baseUrl}}/api/UserDevice
+
+### ===============================================
+### 5. ENVOYER UNE NOTIFICATION À UN UTILISATEUR
+### ===============================================
+### Envoie une notification push à tous les devices actifs d'un utilisateur
+
+POST {{baseUrl}}/api/NotificationPush/utilisateur/{{idUtilisateur}}
+Content-Type: application/json
+
+{
+  "titre": "Bienvenue sur Akademia!",
+  "corps": "Votre compte a été créé avec succès. Vous pouvez maintenant accéder à toutes les fonctionnalités.",
+  "donnees": {
+    "type": "bienvenue",
+    "action": "ouvrir_dashboard",
+    "timestamp": "2025-10-10T10:00:00"
+  }
+}
+
+### ===============================================
+### 6. ENVOYER UNE NOTIFICATION À TOUS LES ÉTUDIANTS
+### ===============================================
+### IdRole = 4 pour Etudiant
+
+POST {{baseUrl}}/api/NotificationPush/role/4
+Content-Type: application/json
+
+{
+  "titre": "📚 Nouveaux cours disponibles",
+  "corps": "Les cours du semestre 2025-2026 sont maintenant disponibles dans votre espace étudiant.",
+  "donnees": {
+    "type": "cours",
+    "action": "ouvrir_cours"
+  }
+}
+
+### ===============================================
+### 7. ENVOYER UNE NOTIFICATION À TOUS LES ENSEIGNANTS
+### ===============================================
+### IdRole = 3 pour Enseignant
+
+POST {{baseUrl}}/api/NotificationPush/role/3
+Content-Type: application/json
+
+{
+  "titre": "📊 Rappel : Saisie des notes",
+  "corps": "N'oubliez pas de saisir les notes des examens avant le 15 octobre.",
+  "donnees": {
+    "type": "rappel",
+    "action": "ouvrir_notes",
+    "deadline": "2025-10-15"
+  }
+}
+
+### ===============================================
+### 8. ENVOYER UNE NOTIFICATION À UNE UNIVERSITÉ
+### ===============================================
+### IdUniversite = 1
+
+POST {{baseUrl}}/api/NotificationPush/universite/1
+Content-Type: application/json
+
+{
+  "titre": "🎉 Événement universitaire",
+  "corps": "Grande conférence ce vendredi à 14h dans l'amphithéâtre principal.",
+  "donnees": {
+    "type": "evenement",
+    "date": "2025-10-12",
+    "lieu": "Amphithéâtre A"
+  }
+}
+
+### ===============================================
+### 9. ENVOYER UNE NOTIFICATION À UN TOKEN SPÉCIFIQUE
+### ===============================================
+
+POST {{baseUrl}}/api/NotificationPush/token
+Content-Type: application/json
+
+{
+  "fcmToken": "{{tokenFCM}}",
+  "titre": "🔔 Test de notification",
+  "corps": "Ceci est une notification de test directe à votre appareil.",
+  "donnees": {
+    "type": "test"
+  }
+}
+
+### ===============================================
+### 10. ENVOYER UNE NOTIFICATION AVANCÉE (AVEC IMAGE)
+### ===============================================
+
+POST {{baseUrl}}/api/NotificationPush/avancee
+Content-Type: application/json
+
+{
+  "fcmToken": "{{tokenFCM}}",
+  "titre": "📷 Nouvelle photo de profil",
+  "corps": "Votre photo de profil a été mise à jour avec succès.",
+  "imageUrl": "https://example.com/profile-photo.jpg",
+  "clickAction": "OPEN_PROFILE",
+  "donnees": {
+    "type": "profile_update",
+    "userId": "{{idUtilisateur}}"
+  },
+  "sound": "default",
+  "badge": "1"
+}
+
+### ===============================================
+### 11. RÉCUPÉRER UN DEVICE PAR ID
+### ===============================================
+
+GET {{baseUrl}}/api/UserDevice/1
+
+### ===============================================
+### 12. RÉCUPÉRER UN DEVICE PAR TOKEN
+### ===============================================
+
+GET {{baseUrl}}/api/UserDevice/token/{{tokenFCM}}
+
+### ===============================================
+### 13. DÉSACTIVER LES ANCIENS DEVICES
+### ===============================================
+### Garde seulement le device avec le token actuel actif
+
+PUT {{baseUrl}}/api/UserDevice/deactivate-old/{{idUtilisateur}}
+Content-Type: application/json
+
+"{{tokenFCM}}"
+
+### ===============================================
+### 14. TOGGLE STATUT D'UN DEVICE
+### ===============================================
+
+PUT {{baseUrl}}/api/UserDevice/toggle-statut/1
+
+### ===============================================
+### 15. SUPPRIMER UN DEVICE PAR TOKEN
+### ===============================================
+
+DELETE {{baseUrl}}/api/UserDevice/token/{{tokenFCM}}
+
+### ===============================================
+### NOTES IMPORTANTES
+### ===============================================
+### 
+### 1. TOKEN FCM :
+###    - Obtenu depuis l'application mobile/web via Firebase SDK
+###    - Format : Longue chaîne de caractères
+###    - Unique par device/app
+###    - Peut expirer ou changer
+###
+### 2. AUTHENTIFICATION AUTOMATIQUE :
+###    - Lors de la connexion, si fcmToken est fourni, il est enregistré automatiquement
+###    - Pas besoin d'appel séparé à /register
+###    - Le device est créé ou mis à jour
+###
+### 3. TYPES DE DEVICES :
+###    - Android : Applications Android
+###    - iOS : Applications iPhone/iPad
+###    - Web : Progressive Web App (PWA)
+###
+### 4. NOTIFICATIONS PAR RÔLE :
+###    - Admin (IdRole = 2)
+###    - Enseignant (IdRole = 3)
+###    - Etudiant (IdRole = 4)
+###    - Parent (IdRole = 5)
+###
+### 5. DONNÉES PERSONNALISÉES :
+###    - Objet "donnees" : Paires clé-valeur JSON
+###    - Accessible dans l'app mobile pour actions personnalisées
+###    - Exemple : navigation, mise à jour UI, etc.
+###
+### 6. GESTION DES TOKENS INVALIDES :
+###    - Les tokens expirés/invalides sont automatiquement supprimés
+###    - Vérifié lors de chaque envoi
+###    - Logs dans la console
+###
+### 7. WORKFLOW COMPLET :
+###    a) Utilisateur se connecte avec son token FCM
+###    b) Token enregistré dans UserDevices
+###    c) Admin/Système envoie une notification
+###    d) Notification reçue sur tous les devices actifs
+###
+### 8. CAS D'USAGE AKADEMIA :
+###    - Nouvelle note publiée → Notification à l'étudiant
+###    - Absence détectée → Notification au parent (tuteur)
+###    - Nouveau cours → Notification aux étudiants de la promotion
+###    - Paiement confirmé → Notification à l'étudiant et au parent
+###    - Réunion → Notification à tous les enseignants
+###    - Événement → Notification à toute l'université
+###
+### ===============================================
+

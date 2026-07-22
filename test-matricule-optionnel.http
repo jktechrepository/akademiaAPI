@@ -1,0 +1,292 @@
+### ============================================
+### 🆔 Tests : Matricule Optionnel (Auto-généré ou Fourni)
+### ============================================
+
+@baseUrl = http://localhost:5004
+@token = YOUR_TOKEN_HERE
+
+### ============================================
+### SCÉNARIO 1: INSCRIPTION ÉTUDIANT - MATRICULE AUTO-GÉNÉRÉ ✨
+### ============================================
+
+### 1.1 Inscription sans matricule (système le génère automatiquement)
+POST {{baseUrl}}/api/Inscription/Institut Supérieur Technique
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "type": "Inscription",
+  "idSite": 1,
+  "idPromotion": 1,
+  "idAnneeAccademique": 1,
+  "dateInscription": "2025-10-13",
+  "statutInscription": "Actif",
+  "nomEtudiant": "Kalambayi",
+  "postnomEtudiant": "Mukendi",
+  "prenomEtudiant": "Jonathan",
+  "genreEtudiant": "M",
+  "dateNaissanceEtudiant": "2000-05-15",
+  "lieuNaissanceEtudiant": "Kinshasa",
+  "nationaliteEtudiant": "Congolaise",
+  "emailEtudiant": "jonathan.k@example.com",
+  "provinceEtudiant": "Kinshasa",
+  "villeEtudiant": "Kinshasa",
+  "communeEtudiant": "Gombe",
+  "quartierEtudiant": "Matonge",
+  "avenueEtudiant": "Kasaï",
+  "numeroEtudiant": "123",
+  "nomCompletTuteur": "Jean Kalambayi",
+  "telephoneTuteur": "+243123456789"
+}
+
+### Réponse attendue:
+### {
+###   "success": true,
+###   "idEtudiant": X,
+###   "idInscription": Y,
+###   "inscription": { "etudiant": { "matricule": "ISTKJ25GMK" } }, // ✅ Matricule auto-généré
+###   "compteUtilisateur": { ... }
+### }
+
+### ============================================
+### SCÉNARIO 2: INSCRIPTION ÉTUDIANT - MATRICULE FOURNI 🏫
+### (Établissement existant qui garde ses matricules)
+### ============================================
+
+### 2.1 Inscription avec matricule personnalisé
+POST {{baseUrl}}/api/Inscription/Institut Supérieur Technique
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "type": "Inscription",
+  "idSite": 1,
+  "idPromotion": 1,
+  "idAnneeAccademique": 1,
+  "dateInscription": "2025-10-13",
+  "statutInscription": "Actif",
+  "matriculeEtudiant": "UNILU2024-001",
+  "nomEtudiant": "Mbemba",
+  "postnomEtudiant": "Nsapu",
+  "prenomEtudiant": "Patrick",
+  "genreEtudiant": "M",
+  "dateNaissanceEtudiant": "1999-08-20",
+  "lieuNaissanceEtudiant": "Lubumbashi",
+  "nationaliteEtudiant": "Congolaise",
+  "emailEtudiant": "patrick.m@example.com",
+  "provinceEtudiant": "Kinshasa",
+  "villeEtudiant": "Kinshasa",
+  "communeEtudiant": "Kalamu",
+  "quartierEtudiant": "Centre",
+  "avenueEtudiant": "Lumumba",
+  "numeroEtudiant": "456",
+  "nomCompletTuteur": "Marie Mbemba",
+  "telephoneTuteur": "+243987654321"
+}
+
+### Réponse attendue:
+### {
+###   "success": true,
+###   "idEtudiant": X,
+###   "idInscription": Y,
+###   "inscription": { "etudiant": { "matricule": "UNILU2024-001" } }, // ✅ Matricule fourni conservé
+###   "compteUtilisateur": { ... }
+### }
+
+### ============================================
+### SCÉNARIO 3: CRÉATION ENSEIGNANT - MATRICULE AUTO-GÉNÉRÉ ✨
+### ============================================
+
+### 3.1 Créer un enseignant sans matricule (système le génère)
+POST {{baseUrl}}/api/Enseignant
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nomEnseignant": "Kabongo",
+  "postnomEnseignant": "Mbuyi",
+  "prenomEnseignant": "Jean",
+  "genre": "M",
+  "dateNaissance": "1985-03-12",
+  "lieuNaissance": "Mbuji-Mayi",
+  "emailEnseignant": "jean.kabongo@example.com",
+  "telephoneEnseignant": "+243811223344",
+  "adresseEnseignant": "Avenue Kasai, Gombe",
+  "specialite": "Informatique",
+  "typeEngagement": "Temps Plein",
+  "idUniversite": 1
+}
+
+### Réponse attendue:
+### {
+###   "enseignant": {
+###     "idEnseignant": X,
+###     "matricule": "ENSKJ25001", // ✅ Matricule auto-généré (ENS + Initiales + Année + Séquence)
+###     "nomEnseignant": "Kabongo",
+###     ...
+###   },
+###   "compteUtilisateur": { ... }
+### }
+
+### ============================================
+### SCÉNARIO 4: CRÉATION ENSEIGNANT - MATRICULE FOURNI 🏫
+### (Établissement existant qui garde ses matricules)
+### ============================================
+
+### 4.1 Créer un enseignant avec matricule personnalisé
+POST {{baseUrl}}/api/Enseignant
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "matricule": "PROF-UNIKIN-2020-042",
+  "nomEnseignant": "Lumingu",
+  "postnomEnseignant": "Tshimpaka",
+  "prenomEnseignant": "Marie",
+  "genre": "F",
+  "dateNaissance": "1980-11-25",
+  "lieuNaissance": "Kinshasa",
+  "emailEnseignant": "marie.lumingu@example.com",
+  "telephoneEnseignant": "+243899001122",
+  "adresseEnseignant": "Avenue des Poids Lourds, Gombe",
+  "specialite": "Mathématiques",
+  "typeEngagement": "Temps Plein",
+  "idUniversite": 1
+}
+
+### Réponse attendue:
+### {
+###   "enseignant": {
+###     "idEnseignant": X,
+###     "matricule": "PROF-UNIKIN-2020-042", // ✅ Matricule fourni conservé
+###     "nomEnseignant": "Lumingu",
+###     ...
+###   },
+###   "compteUtilisateur": { ... }
+### }
+
+### ============================================
+### SCÉNARIO 5: VÉRIFICATION DES MATRICULES GÉNÉRÉS
+### ============================================
+
+### 5.1 Vérifier qu'un étudiant a bien son matricule
+GET {{baseUrl}}/api/V_Etudiant
+Authorization: Bearer {{token}}
+
+### Chercher dans la réponse les matricules générés vs fournis
+
+### 5.2 Vérifier qu'un enseignant a bien son matricule
+GET {{baseUrl}}/api/Enseignant
+Authorization: Bearer {{token}}
+
+### Chercher dans la réponse les matricules générés vs fournis
+
+### ============================================
+### SCÉNARIO 6: TEST D'UNICITÉ (Auto-généré)
+### ============================================
+
+### 6.1 Créer plusieurs étudiants sans matricule (même profil)
+### Doit générer des matricules différents grâce à la séquence
+
+POST {{baseUrl}}/api/Inscription/Institut Supérieur Technique
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "type": "Inscription",
+  "idSite": 1,
+  "idPromotion": 1,
+  "idAnneeAccademique": 1,
+  "dateInscription": "2025-10-13",
+  "statutInscription": "Actif",
+  "nomEtudiant": "Dupont",
+  "postnomEtudiant": "Test",
+  "prenomEtudiant": "Jean",
+  "genreEtudiant": "M",
+  "dateNaissanceEtudiant": "2000-01-01",
+  "lieuNaissanceEtudiant": "Kinshasa",
+  "nationaliteEtudiant": "Congolaise",
+  "emailEtudiant": "jean1@example.com",
+  "provinceEtudiant": "Kinshasa",
+  "villeEtudiant": "Kinshasa",
+  "communeEtudiant": "Gombe",
+  "quartierEtudiant": "Matonge",
+  "avenueEtudiant": "Kasaï",
+  "numeroEtudiant": "1",
+  "nomCompletTuteur": "Tuteur 1",
+  "telephoneTuteur": "+243111111111"
+}
+
+### Résultat attendu: ISTDJ25GMK (sans séquence car pas implémentée pour étudiants)
+
+### 6.2 Créer plusieurs enseignants sans matricule (même profil)
+POST {{baseUrl}}/api/Enseignant
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nomEnseignant": "Dupont",
+  "postnomEnseignant": "Test",
+  "prenomEnseignant": "Jean",
+  "genre": "M",
+  "dateNaissance": "1985-01-01",
+  "lieuNaissance": "Kinshasa",
+  "emailEnseignant": "ens.jean1@example.com",
+  "telephoneEnseignant": "+243111111111",
+  "adresseEnseignant": "Test",
+  "specialite": "Test",
+  "typeEngagement": "Temps Plein",
+  "idUniversite": 1
+}
+
+### Résultat attendu: ENSDJ25001
+
+### 6.3 Créer un autre enseignant avec même profil
+POST {{baseUrl}}/api/Enseignant
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nomEnseignant": "Dupont",
+  "postnomEnseignant": "Test2",
+  "prenomEnseignant": "Jean",
+  "genre": "M",
+  "dateNaissance": "1986-01-01",
+  "lieuNaissance": "Lubumbashi",
+  "emailEnseignant": "ens.jean2@example.com",
+  "telephoneEnseignant": "+243222222222",
+  "adresseEnseignant": "Test",
+  "specialite": "Test",
+  "typeEngagement": "Temps Partiel",
+  "idUniversite": 1
+}
+
+### Résultat attendu: ENSDJ25002 (séquence incrémentée) ✅
+
+### ============================================
+### NOTES IMPORTANTES
+### ============================================
+
+### ✅ AVANTAGES:
+### 1. Les établissements existants peuvent garder leurs matricules
+### 2. Les nouveaux établissements profitent de la génération automatique
+### 3. Pas de duplication de matricules fournis manuellement
+### 4. Flexibilité maximale pour l'intégration
+
+### ⚠️ POINTS D'ATTENTION:
+### 1. Pour les étudiants, le matricule n'a pas de séquence automatique
+###    (risque de collision si même profil)
+### 2. Pour les enseignants, la séquence garantit l'unicité ✅
+### 3. Toujours vérifier que le matricule fourni est unique en base
+
+### 🔧 RECOMMANDATIONS:
+### 1. Ajouter une contrainte UNIQUE sur Matricule en DB:
+###    ALTER TABLE Etudiants ADD CONSTRAINT UK_Matricule_Etudiant UNIQUE (Matricule);
+###    ALTER TABLE Enseignants ADD CONSTRAINT UK_Matricule_Enseignant UNIQUE (Matricule);
+### 
+### 2. Ajouter une validation côté API pour vérifier l'unicité du matricule fourni
+### 
+### 3. Implémenter la séquence pour les étudiants (comme pour les enseignants)
+
+### ============================================
+

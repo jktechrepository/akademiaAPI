@@ -1,0 +1,45 @@
+# Firebase credentials - SENSIBLE !
+firebase-credentials.json
+
+# Build results
+bin/
+obj/
+out/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+
+# Secrets & local config (ne jamais committer)
+appsettings.json
+appsettings.Development.json
+appsettings.Production.json
+appsettings.*.local.json
+*.pem
+*.p12
+*.key
+.env
+.env.*
+
+# Logs
+logs/
+*.log
+
+# Database
+*.db
+*.sqlite
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Publish / temp
+publish/
+PubTmp/

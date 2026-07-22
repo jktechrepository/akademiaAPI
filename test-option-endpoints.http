@@ -1,0 +1,49 @@
+### Test des endpoints Option après résolution de NullReferenceException
+
+# Test 1: Récupérer toutes les options
+GET https://localhost:7104/api/Option
+Accept: application/json
+
+###
+
+# Test 2: Récupérer les options par site (endpoint qui causait le problème)
+GET https://localhost:7104/api/Option/Site/1
+Accept: application/json
+
+###
+
+# Test 3: Récupérer les options par site avec un autre ID
+GET https://localhost:7104/api/Option/Site/2
+Accept: application/json
+
+###
+
+# Test 4: Récupérer une option par ID
+GET https://localhost:7104/api/Option/1
+Accept: application/json
+
+###
+
+# Test 5: Récupérer les options par département
+GET https://localhost:7104/api/Option/Departement/3
+Accept: application/json
+
+###
+
+# Test 6: Vérifier l'existence d'une option
+GET https://localhost:7104/api/Option/exists/1
+Accept: application/json
+
+###
+
+# Test 7: Toggle statut d'une option
+PUT https://localhost:7104/api/Option/toggle-statut/1
+Content-Type: application/json
+
+###
+
+# Test 8: Récupérer une option par nom
+GET https://localhost:7104/api/Option/nom/Domotique
+Accept: application/json
+
+###

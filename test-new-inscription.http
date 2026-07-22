@@ -1,0 +1,127 @@
+### Test de la nouvelle méthode d'inscription (sans procédure stockée)
+### Endpoint: POST /api/Inscription/new/{nomSite}
+
+POST http://localhost:5500/api/Inscription/new/Ekelasi%20School
+Content-Type: application/json
+
+{
+  "type": "Inscription",
+  "idSite": 1,
+  "idClasse": 1,
+  "idAnneeAccademique": 1,
+  "dateInscription": "2024-09-01T00:00:00Z",
+  "statutInscription": "En attente",
+  
+  "nomEtudiant": "KABILA",
+  "postnomEtudiant": "Joseph",
+  "prenomEtudiant": "Kabila",
+  "genreEtudiant": "M",
+  "dateNaissanceEtudiant": "2010-05-15T00:00:00Z",
+  "lieuNaissanceEtudiant": "Kinshasa",
+  "nationaliteEtudiant": "Congolaise",
+  "commentaireEtudiant": "Test nouvelle méthode",
+  "photoEtudiantUrl": null,
+  "matriculeEtudiant": "EKS2024KJ001",
+  "provinceEtudiant": "Kinshasa",
+  "villeEtudiant": "Kinshasa",
+  "communeEtudiant": "Lemba",
+  "quartierEtudiant": "Université",
+  "avenueEtudiant": "Avenue de l'Université",
+  "numeroEtudiant": "123",
+  
+  "nomCompletTuteur": "KABILA Laurent-Désiré",
+  "genreTuteur": "M",
+  "emailTuteur": "laurent.kabila@email.com",
+  "telephoneTuteur": "+243123456789",
+  "nomCompletRepresentant": null,
+  "telephoneRepresentant": null,
+  "photoTuteurUrl": null,
+  "pieceIdentiteTuteur": "Passeport",
+  
+  "idEtudiantExistant": null,
+  "idTuteurExistant": null
+}
+
+### Test de réinscription (élève existant)
+POST http://localhost:5500/api/Inscription/new/Ekelasi%20School
+Content-Type: application/json
+
+{
+  "type": "Réinscription",
+  "idSite": 1,
+  "idClasse": 2,
+  "idAnneeAccademique": 1,
+  "dateInscription": "2024-09-01T00:00:00Z",
+  "statutInscription": "En attente",
+  
+  "nomEtudiant": "KABILA",
+  "postnomEtudiant": "Joseph",
+  "prenomEtudiant": "Kabila",
+  "genreEtudiant": "M",
+  "dateNaissanceEtudiant": "2010-05-15T00:00:00Z",
+  "lieuNaissanceEtudiant": "Kinshasa",
+  "nationaliteEtudiant": "Congolaise",
+  "commentaireEtudiant": "Test réinscription",
+  "photoEtudiantUrl": null,
+  "matriculeEtudiant": "EKS2024KJ001",
+  "provinceEtudiant": "Kinshasa",
+  "villeEtudiant": "Kinshasa",
+  "communeEtudiant": "Lemba",
+  "quartierEtudiant": "Université",
+  "avenueEtudiant": "Avenue de l'Université",
+  "numeroEtudiant": "123",
+  
+  "nomCompletTuteur": "KABILA Laurent-Désiré",
+  "genreTuteur": "M",
+  "emailTuteur": "laurent.kabila@email.com",
+  "telephoneTuteur": "+243123456789",
+  "nomCompletRepresentant": null,
+  "telephoneRepresentant": null,
+  "photoTuteurUrl": null,
+  "pieceIdentiteTuteur": "Passeport",
+  
+  "idEtudiantExistant": 1,
+  "idTuteurExistant": null
+}
+
+### Test avec tuteur existant
+POST http://localhost:5500/api/Inscription/new/Ekelasi%20School
+Content-Type: application/json
+
+{
+  "type": "Inscription",
+  "idSite": 1,
+  "idClasse": 1,
+  "idAnneeAccademique": 1,
+  "dateInscription": "2024-09-01T00:00:00Z",
+  "statutInscription": "En attente",
+  
+  "nomEtudiant": "KABILA",
+  "postnomEtudiant": "Marie",
+  "prenomEtudiant": "Kabila",
+  "genreEtudiant": "F",
+  "dateNaissanceEtudiant": "2012-03-20T00:00:00Z",
+  "lieuNaissanceEtudiant": "Kinshasa",
+  "nationaliteEtudiant": "Congolaise",
+  "commentaireEtudiant": "Test tuteur existant",
+  "photoEtudiantUrl": null,
+  "matriculeEtudiant": "EKS2024KM002",
+  "provinceEtudiant": "Kinshasa",
+  "villeEtudiant": "Kinshasa",
+  "communeEtudiant": "Lemba",
+  "quartierEtudiant": "Université",
+  "avenueEtudiant": "Avenue de l'Université",
+  "numeroEtudiant": "123",
+  
+  "nomCompletTuteur": "KABILA Laurent-Désiré",
+  "genreTuteur": "M",
+  "emailTuteur": "laurent.kabila@email.com",
+  "telephoneTuteur": "+243123456789",
+  "nomCompletRepresentant": null,
+  "telephoneRepresentant": null,
+  "photoTuteurUrl": null,
+  "pieceIdentiteTuteur": "Passeport",
+  
+  "idEtudiantExistant": null,
+  "idTuteurExistant": 1
+}

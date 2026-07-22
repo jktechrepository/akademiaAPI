@@ -1,0 +1,151 @@
+### Test complet de TOUS les endpoints ToggleStatut
+### Ce fichier teste le basculement du statut pour tous les contrôleurs
+
+### Variables
+@baseUrl = https://localhost:7104/api
+
+### ============================================
+### 1. UTILISATEUR - ToggleStatut ✅
+### ============================================
+GET {{baseUrl}}/Utilisateur/19
+PUT {{baseUrl}}/Utilisateur/toggle-statut/19
+GET {{baseUrl}}/Utilisateur/19
+PUT {{baseUrl}}/Utilisateur/toggle-statut/19
+
+### ============================================
+### 2. SITE - ToggleStatut ✅
+### ============================================
+GET {{baseUrl}}/Site/1
+PUT {{baseUrl}}/Site/toggle-statut/1
+GET {{baseUrl}}/Site/1
+PUT {{baseUrl}}/Site/toggle-statut/1
+
+### ============================================
+### 3. ROLE - ToggleStatut ✅
+### ============================================
+GET {{baseUrl}}/Role/2
+PUT {{baseUrl}}/Role/toggle-statut/2
+GET {{baseUrl}}/Role/2
+PUT {{baseUrl}}/Role/toggle-statut/2
+
+### ============================================
+### 4. ETUDIANT - ToggleStatut ✅
+### ============================================
+GET {{baseUrl}}/Etudiant/1
+PUT {{baseUrl}}/Etudiant/toggle-statut/1
+GET {{baseUrl}}/Etudiant/1
+PUT {{baseUrl}}/Etudiant/toggle-statut/1
+
+### ============================================
+### 5. FRAIS - ToggleStatut ✅
+### ============================================
+GET {{baseUrl}}/Frais/1
+PUT {{baseUrl}}/Frais/toggle-statut/1
+GET {{baseUrl}}/Frais/1
+PUT {{baseUrl}}/Frais/toggle-statut/1
+
+### ============================================
+### 6. ENSEIGNANT - ToggleStatut ✅
+### ============================================
+GET {{baseUrl}}/Enseignant/1
+PUT {{baseUrl}}/Enseignant/toggle-statut/1
+GET {{baseUrl}}/Enseignant/1
+PUT {{baseUrl}}/Enseignant/toggle-statut/1
+
+### ============================================
+### 7. UNIVERSITE - ToggleStatut ✅
+### ============================================
+GET {{baseUrl}}/Universite/1
+PUT {{baseUrl}}/Universite/toggle-statut/1
+GET {{baseUrl}}/Universite/1
+PUT {{baseUrl}}/Universite/toggle-statut/1
+
+### ============================================
+### 8. PRESENCE - ToggleStatut ✅
+### ============================================
+GET {{baseUrl}}/Presence/1
+PUT {{baseUrl}}/Presence/toggle-statut/1
+GET {{baseUrl}}/Presence/1
+PUT {{baseUrl}}/Presence/toggle-statut/1
+
+### ============================================
+### 9. PAIEMENT - ToggleStatut ✅
+### ============================================
+GET {{baseUrl}}/Paiement/1
+PUT {{baseUrl}}/Paiement/toggle-statut/1
+GET {{baseUrl}}/Paiement/1
+PUT {{baseUrl}}/Paiement/toggle-statut/1
+
+### ============================================
+### 10. DEPARTEMENT - ToggleStatut ✅
+### ============================================
+GET {{baseUrl}}/Departement/1
+PUT {{baseUrl}}/Departement/toggle-statut/1
+GET {{baseUrl}}/Departement/1
+PUT {{baseUrl}}/Departement/toggle-statut/1
+
+### ============================================
+### 11. FACULTE - ToggleStatut ✅
+### ============================================
+GET {{baseUrl}}/Faculte/1
+PUT {{baseUrl}}/Faculte/toggle-statut/1
+GET {{baseUrl}}/Faculte/1
+PUT {{baseUrl}}/Faculte/toggle-statut/1
+
+### ============================================
+### 12-26. AUTRES CONTROLEURS - À IMPLÉMENTER 🔄
+### ============================================
+
+### Evaluation, GroupeMessage, Inscription, Message, Note
+### Notification, Option, Promotion, RessourcePedagogique
+### Seance, Document, CoursPromotion, Cours, AnneeAccademique
+### AffectationCours
+
+### ============================================
+### TESTS D'ERREUR - Entités inexistantes
+### ============================================
+
+PUT {{baseUrl}}/Utilisateur/toggle-statut/99999
+PUT {{baseUrl}}/Site/toggle-statut/99999
+PUT {{baseUrl}}/Role/toggle-statut/99999
+PUT {{baseUrl}}/Etudiant/toggle-statut/99999
+PUT {{baseUrl}}/Frais/toggle-statut/99999
+PUT {{baseUrl}}/Enseignant/toggle-statut/99999
+PUT {{baseUrl}}/Universite/toggle-statut/99999
+PUT {{baseUrl}}/Presence/toggle-statut/99999
+PUT {{baseUrl}}/Paiement/toggle-statut/99999
+PUT {{baseUrl}}/Departement/toggle-statut/99999
+PUT {{baseUrl}}/Faculte/toggle-statut/99999
+
+### ============================================
+### RÉSUMÉ DES ENDPOINTS DISPONIBLES
+### ============================================
+### ✅ Implémentés (11/27) :
+### 1. PUT /api/Utilisateur/toggle-statut/{id}
+### 2. PUT /api/Site/toggle-statut/{id}
+### 3. PUT /api/Role/toggle-statut/{id}
+### 4. PUT /api/Etudiant/toggle-statut/{id}
+### 5. PUT /api/Frais/toggle-statut/{id}
+### 6. PUT /api/Enseignant/toggle-statut/{id}
+### 7. PUT /api/Universite/toggle-statut/{id}
+### 8. PUT /api/Presence/toggle-statut/{id}
+### 9. PUT /api/Paiement/toggle-statut/{id}
+### 10. PUT /api/Departement/toggle-statut/{id}
+### 11. PUT /api/Faculte/toggle-statut/{id}
+### 
+### 🔄 À implémenter (16/27) :
+### 12. PUT /api/Evaluation/toggle-statut/{id}
+### 13. PUT /api/GroupeMessage/toggle-statut/{id}
+### 14. PUT /api/Inscription/toggle-statut/{id}
+### 15. PUT /api/Message/toggle-statut/{id}
+### 16. PUT /api/Note/toggle-statut/{id}
+### 17. PUT /api/Notification/toggle-statut/{id}
+### 18. PUT /api/Option/toggle-statut/{id}
+### 19. PUT /api/Promotion/toggle-statut/{id}
+### 20. PUT /api/RessourcePedagogique/toggle-statut/{id}
+### 21. PUT /api/Seance/toggle-statut/{id}
+### 22. PUT /api/Document/toggle-statut/{id}
+### 23. PUT /api/CoursPromotion/toggle-statut/{id}
+### 24. PUT /api/Cours/toggle-statut/{id}
+### 25. PUT /api/AnneeAccademique/toggle-statut/{id}
+### 26. PUT /api/AffectationCours/toggle-statut/{id}

@@ -1,0 +1,123 @@
+### Test complet des endpoints ToggleStatut
+### Ce fichier teste le basculement du statut pour tous les contrôleurs implémentés
+
+### Variables
+@baseUrl = https://localhost:7104/api
+
+### ============================================
+### 1. UTILISATEUR - ToggleStatut
+### ============================================
+
+### Vérifier le statut actuel de l'utilisateur 19
+GET {{baseUrl}}/Utilisateur/19
+
+### Basculement du statut utilisateur
+PUT {{baseUrl}}/Utilisateur/toggle-statut/19
+
+### Vérifier le nouveau statut
+GET {{baseUrl}}/Utilisateur/19
+
+### Restaurer l'état initial
+PUT {{baseUrl}}/Utilisateur/toggle-statut/19
+
+### ============================================
+### 2. SITE - ToggleStatut
+### ============================================
+
+### Vérifier le statut actuel du site 1
+GET {{baseUrl}}/Site/1
+
+### Basculement du statut site
+PUT {{baseUrl}}/Site/toggle-statut/1
+
+### Vérifier le nouveau statut
+GET {{baseUrl}}/Site/1
+
+### Restaurer l'état initial
+PUT {{baseUrl}}/Site/toggle-statut/1
+
+### ============================================
+### 3. ROLE - ToggleStatut
+### ============================================
+
+### Vérifier le statut actuel du rôle 2 (Admin)
+GET {{baseUrl}}/Role/2
+
+### Basculement du statut rôle
+PUT {{baseUrl}}/Role/toggle-statut/2
+
+### Vérifier le nouveau statut
+GET {{baseUrl}}/Role/2
+
+### Restaurer l'état initial
+PUT {{baseUrl}}/Role/toggle-statut/2
+
+### ============================================
+### 4. ETUDIANT - ToggleStatut
+### ============================================
+
+### Vérifier le statut actuel de l'étudiant 1
+GET {{baseUrl}}/Etudiant/1
+
+### Basculement du statut étudiant
+PUT {{baseUrl}}/Etudiant/toggle-statut/1
+
+### Vérifier le nouveau statut
+GET {{baseUrl}}/Etudiant/1
+
+### Restaurer l'état initial
+PUT {{baseUrl}}/Etudiant/toggle-statut/1
+
+### ============================================
+### 5. FRAIS - ToggleStatut
+### ============================================
+
+### Vérifier le statut actuel des frais 1
+GET {{baseUrl}}/Frais/1
+
+### Basculement du statut frais
+PUT {{baseUrl}}/Frais/toggle-statut/1
+
+### Vérifier le nouveau statut
+GET {{baseUrl}}/Frais/1
+
+### Restaurer l'état initial
+PUT {{baseUrl}}/Frais/toggle-statut/1
+
+### ============================================
+### 6. ENSEIGNANT - ToggleStatut
+### ============================================
+
+### Vérifier le statut actuel de l'enseignant 1
+GET {{baseUrl}}/Enseignant/1
+
+### Basculement du statut enseignant
+PUT {{baseUrl}}/Enseignant/toggle-statut/1
+
+### Vérifier le nouveau statut
+GET {{baseUrl}}/Enseignant/1
+
+### Restaurer l'état initial
+PUT {{baseUrl}}/Enseignant/toggle-statut/1
+
+### ============================================
+### 7. TESTS D'ERREUR - Entités inexistantes
+### ============================================
+
+### Test avec un utilisateur inexistant (doit retourner 404)
+PUT {{baseUrl}}/Utilisateur/toggle-statut/99999
+
+### Test avec un site inexistant (doit retourner 404)
+PUT {{baseUrl}}/Site/toggle-statut/99999
+
+### Test avec un rôle inexistant (doit retourner 404)
+PUT {{baseUrl}}/Role/toggle-statut/99999
+
+### Test avec un étudiant inexistant (doit retourner 404)
+PUT {{baseUrl}}/Etudiant/toggle-statut/99999
+
+### Test avec des frais inexistants (doit retourner 404)
+PUT {{baseUrl}}/Frais/toggle-statut/99999
+
+### Test avec un enseignant inexistant (doit retourner 404)
+PUT {{baseUrl}}/Enseignant/toggle-statut/99999

@@ -1,0 +1,11 @@
+### Test simple de l'Eager Loading
+GET https://localhost:7104/api/Utilisateur/19
+Accept: application/json
+
+### Test avec un autre utilisateur
+GET https://localhost:7104/api/Utilisateur/1
+Accept: application/json
+
+### Test de tous les utilisateurs
+GET https://localhost:7104/api/Utilisateur
+Accept: application/json

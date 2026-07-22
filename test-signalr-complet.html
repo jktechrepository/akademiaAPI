@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔔 Test SignalR - Notifications Akademia</title>
+    <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@latest/dist/browser/signalr.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #232f3e 0%, #1a2332 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .section h2 {
+            color: #232f3e;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            min-height: 100px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .status.connected {
+            background: #d1fae5;
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+        
+        .status.disconnected {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #ef4444;
+        }
+        
+        .status.connecting {
+            background: #fef3c7;
+            color: #92400e;
+            border: 2px solid #f59e0b;
+        }
+        
+        .log-container {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 6px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 8px;
+            border-radius: 4px;
+        }
+        
+        .log-entry.info {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 3px solid #3b82f6;
+        }
+        
+        .log-entry.success {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 3px solid #10b981;
+        }
+        
+        .log-entry.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 3px solid #ef4444;
+        }
+        
+        .log-entry.warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 3px solid #f59e0b;
+        }
+        
+        .log-entry.notification {
+            background: rgba(139, 92, 246, 0.1);
+            border-left: 3px solid #8b5cf6;
+        }
+        
+        .timestamp {
+            color: #888;
+            font-size: 11px;
+            margin-right: 8px;
+        }
+        
+        .notification-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .notification-item h4 {
+            color: #232f3e;
+            margin-bottom: 5px;
+        }
+        
+        .notification-item p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .notification-item .meta {
+            font-size: 12px;
+            color: #999;
+            margin-top: 8px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔔 Test SignalR - Notifications Akademia</h1>
+            <p>Test en temps réel des notifications via WebSocket</p>
+        </div>
+        
+        <div class="content">
+            <!-- Section Authentification -->
+            <div class="section">
+                <h2>🔐 Authentification</h2>
+                <div class="form-group">
+                    <label>Email ou Téléphone:</label>
+                    <input type="text" id="email" value="kangudjaobed66@gmail.com" placeholder="votre.email@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe:</label>
+                    <input type="password" id="password" value="12345678" placeholder="Votre mot de passe">
+                </div>
+                <button class="btn btn-primary" onclick="authenticate()">🔑 Obtenir le Token JWT</button>
+            </div>
+            
+            <!-- Section Connexion SignalR -->
+            <div class="section">
+                <h2>🔌 Connexion SignalR</h2>
+                <div id="connectionStatus" class="status disconnected">
+                    ⚠️ Non connecté
+                </div>
+                <div class="form-group">
+                    <label>Token JWT:</label>
+                    <textarea id="token" placeholder="Le token JWT sera affiché ici après l'authentification..."></textarea>
+                </div>
+                <button class="btn btn-success" onclick="connect()" id="btnConnect">🔗 Se connecter à SignalR</button>
+                <button class="btn btn-danger" onclick="disconnect()" id="btnDisconnect" disabled>❌ Se déconnecter</button>
+                <button class="btn btn-primary" onclick="getConnectionStatus()" id="btnStatus" disabled>📊 Statut de connexion</button>
+            </div>
+            
+            <!-- Section Test de notifications -->
+            <div class="section">
+                <h2>📨 Tester les notifications</h2>
+                <div class="form-group">
+                    <label>ID Destinataire:</label>
+                    <input type="number" id="destinataireId" value="3" placeholder="ID de l'utilisateur destinataire">
+                </div>
+                <div class="form-group">
+                    <label>Titre de la notification:</label>
+                    <input type="text" id="notificationTitre" value="Test SignalR" placeholder="Titre de la notification">
+                </div>
+                <div class="form-group">
+                    <label>Contenu de la notification:</label>
+                    <textarea id="notificationContenu" placeholder="Contenu de la notification">Ceci est un test de notification SignalR en temps réel !</textarea>
+                </div>
+                <button class="btn btn-primary" onclick="sendNotification()" id="btnSendNotification" disabled>📤 Envoyer une notification</button>
+            </div>
+            
+            <!-- Section Notifications reçues -->
+            <div class="section">
+                <h2>📬 Notifications reçues</h2>
+                <div id="notificationsList"></div>
+            </div>
+            
+            <!-- Section Logs -->
+            <div class="section">
+                <h2>📋 Logs</h2>
+                <button class="btn btn-danger" onclick="clearLogs()">🗑️ Effacer les logs</button>
+                <div class="log-container" id="logContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let connection = null;
+        let jwtToken = '';
+        const baseUrl = 'https://localhost:7104';
+        
+        // Fonction pour ajouter un log
+        function addLog(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const timestamp = new Date().toLocaleTimeString('fr-FR');
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            logEntry.innerHTML = `<span class="timestamp">[${timestamp}]</span>${message}`;
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        
+        // Fonction pour effacer les logs
+        function clearLogs() {
+            document.getElementById('logContainer').innerHTML = '';
+            addLog('Logs effacés', 'info');
+        }
+        
+        // Fonction pour mettre à jour le statut de connexion
+        function updateConnectionStatus(status, message) {
+            const statusDiv = document.getElementById('connectionStatus');
+            statusDiv.className = `status ${status}`;
+            statusDiv.textContent = message;
+        }
+        
+        // Fonction d'authentification
+        async function authenticate() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (!email || !password) {
+                addLog('❌ Veuillez remplir l\'email et le mot de passe', 'error');
+                return;
+            }
+            
+            addLog(`🔐 Authentification en cours avec ${email}...`, 'info');
+            
+            try {
+                const response = await fetch(`${baseUrl}/api/Utilisateur/authentifier`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        emailOuTelephone: email,
+                        motDePasse: password
+                    })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.text();
+                    addLog(`❌ Erreur d'authentification: ${error}`, 'error');
+                    return;
+                }
+                
+                const data = await response.json();
+                jwtToken = data.accessToken;
+                document.getElementById('token').value = jwtToken;
+                
+                addLog(`✅ Authentification réussie ! Token obtenu.`, 'success');
+                addLog(`👤 Utilisateur: ${data.nomComplet || email}`, 'info');
+                addLog(`🆔 ID Utilisateur: ${data.idUtilisateur}`, 'info');
+                
+                // Mettre à jour l'ID destinataire si disponible
+                if (data.idUtilisateur) {
+                    document.getElementById('destinataireId').value = data.idUtilisateur;
+                }
+                
+            } catch (error) {
+                addLog(`❌ Erreur lors de l'authentification: ${error.message}`, 'error');
+            }
+        }
+        
+        // Fonction de connexion SignalR
+        async function connect() {
+            jwtToken = document.getElementById('token').value.trim();
+            
+            if (!jwtToken) {
+                addLog('❌ Veuillez d\'abord obtenir un token JWT', 'error');
+                return;
+            }
+            
+            addLog('🔌 Connexion à SignalR en cours...', 'info');
+            updateConnectionStatus('connecting', '🔄 Connexion en cours...');
+            
+            try {
+                connection = new signalR.HubConnectionBuilder()
+                    .withUrl(`${baseUrl}/hubs/notifications`, {
+                        accessTokenFactory: () => jwtToken,
+                        skipNegotiation: true,
+                        transport: signalR.HttpTransportType.WebSockets
+                    })
+                    .withAutomaticReconnect({
+                        nextRetryDelayInMilliseconds: retryContext => {
+                            if (retryContext.elapsedMilliseconds < 60000) {
+                                return 2000; // Réessayer après 2 secondes
+                            } else {
+                                return null; // Arrêter de réessayer après 60 secondes
+                            }
+                        }
+                    })
+                    .configureLogging(signalR.LogLevel.Information)
+                    .build();
+                
+                // Écouter les notifications
+                connection.on("ReceiveNotification", (notification) => {
+                    addLog(`🔔 Notification reçue: ${notification.titre || 'Sans titre'}`, 'notification');
+                    displayNotification(notification);
+                });
+                
+                // Écouter les mises à jour du nombre de non-lues
+                connection.on("UnreadCountUpdated", (count) => {
+                    addLog(`📊 Nombre de notifications non lues: ${count}`, 'info');
+                });
+                
+                // Écouter les notifications marquées comme lues
+                connection.on("NotificationMarkedAsRead", (notificationId) => {
+                    addLog(`✅ Notification ${notificationId} marquée comme lue`, 'success');
+                });
+                
+                // Écouter les événements de groupe
+                connection.on("JoinedGroup", (groupName) => {
+                    addLog(`👥 Rejoint le groupe: ${groupName}`, 'success');
+                });
+                
+                connection.on("LeftGroup", (groupName) => {
+                    addLog(`👋 Quitté le groupe: ${groupName}`, 'info');
+                });
+                
+                // Écouter le statut de connexion
+                connection.on("ConnectionStatus", (status) => {
+                    addLog(`📊 Statut: ${JSON.stringify(status)}`, 'info');
+                });
+                
+                // Gérer les événements de connexion
+                connection.onclose((error) => {
+                    if (error) {
+                        addLog(`❌ Connexion fermée avec erreur: ${error}`, 'error');
+                    } else {
+                        addLog('⚠️ Connexion fermée', 'warning');
+                    }
+                    updateConnectionStatus('disconnected', '⚠️ Non connecté');
+                    document.getElementById('btnConnect').disabled = false;
+                    document.getElementById('btnDisconnect').disabled = true;
+                    document.getElementById('btnStatus').disabled = true;
+                    document.getElementById('btnSendNotification').disabled = true;
+                });
+                
+                connection.onreconnecting((error) => {
+                    addLog('🔄 Reconnexion en cours...', 'warning');
+                    updateConnectionStatus('connecting', '🔄 Reconnexion...');
+                });
+                
+                connection.onreconnected((connectionId) => {
+                    addLog(`✅ Reconnecté ! ConnectionId: ${connectionId}`, 'success');
+                    updateConnectionStatus('connected', '✅ Connecté');
+                });
+                
+                // Démarrer la connexion
+                await connection.start();
+                
+                addLog('✅ Connecté à SignalR avec succès !', 'success');
+                updateConnectionStatus('connected', '✅ Connecté');
+                
+                document.getElementById('btnConnect').disabled = true;
+                document.getElementById('btnDisconnect').disabled = false;
+                document.getElementById('btnStatus').disabled = false;
+                document.getElementById('btnSendNotification').disabled = false;
+                
+                // Obtenir le statut de connexion
+                await getConnectionStatus();
+                
+            } catch (error) {
+                addLog(`❌ Erreur de connexion: ${error.message}`, 'error');
+                updateConnectionStatus('disconnected', '❌ Erreur de connexion');
+                document.getElementById('btnConnect').disabled = false;
+            }
+        }
+        
+        // Fonction de déconnexion
+        async function disconnect() {
+            if (connection) {
+                try {
+                    await connection.stop();
+                    addLog('👋 Déconnecté de SignalR', 'info');
+                    updateConnectionStatus('disconnected', '⚠️ Non connecté');
+                    document.getElementById('btnConnect').disabled = false;
+                    document.getElementById('btnDisconnect').disabled = true;
+                    document.getElementById('btnStatus').disabled = true;
+                    document.getElementById('btnSendNotification').disabled = true;
+                } catch (error) {
+                    addLog(`❌ Erreur lors de la déconnexion: ${error.message}`, 'error');
+                }
+            }
+        }
+        
+        // Fonction pour obtenir le statut de connexion
+        async function getConnectionStatus() {
+            if (connection && connection.state === signalR.HubConnectionState.Connected) {
+                try {
+                    await connection.invoke("GetConnectionStatus");
+                    addLog('📊 Demande de statut envoyée', 'info');
+                } catch (error) {
+                    addLog(`❌ Erreur lors de la demande de statut: ${error.message}`, 'error');
+                }
+            } else {
+                addLog('⚠️ Non connecté à SignalR', 'warning');
+            }
+        }
+        
+        // Fonction pour envoyer une notification
+        async function sendNotification() {
+            const destinataireId = document.getElementById('destinataireId').value;
+            const titre = document.getElementById('notificationTitre').value;
+            const contenu = document.getElementById('notificationContenu').value;
+            
+            if (!destinataireId || !titre || !contenu) {
+                addLog('❌ Veuillez remplir tous les champs', 'error');
+                return;
+            }
+            
+            if (!jwtToken) {
+                addLog('❌ Veuillez d\'abord vous authentifier', 'error');
+                return;
+            }
+            
+            addLog(`📤 Envoi d'une notification à l'utilisateur ${destinataireId}...`, 'info');
+            
+            try {
+                const response = await fetch(`${baseUrl}/api/Notification`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${jwtToken}`
+                    },
+                    body: JSON.stringify({
+                        titre: titre,
+                        contenu: contenu,
+                        typeNotification: 'info',
+                        idDestinataire: parseInt(destinataireId),
+                        icone: '🔔',
+                        lienAction: '/notifications'
+                    })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.text();
+                    addLog(`❌ Erreur lors de l'envoi: ${error}`, 'error');
+                    return;
+                }
+                
+                const notification = await response.json();
+                addLog(`✅ Notification créée avec succès ! ID: ${notification.idNotification}`, 'success');
+                addLog(`⏳ La notification devrait arriver via SignalR dans quelques instants...`, 'info');
+                
+            } catch (error) {
+                addLog(`❌ Erreur lors de l'envoi: ${error.message}`, 'error');
+            }
+        }
+        
+        // Fonction pour afficher une notification
+        function displayNotification(notification) {
+            const notificationsList = document.getElementById('notificationsList');
+            const notificationDiv = document.createElement('div');
+            notificationDiv.className = 'notification-item';
+            notificationDiv.innerHTML = `
+                <h4>${notification.titre || 'Sans titre'}</h4>
+                <p>${notification.contenu || notification.corps || ''}</p>
+                <div class="meta">
+                    ID: ${notification.idNotification || 'N/A'} | 
+                    Type: ${notification.typeNotification || 'info'} | 
+                    ${notification.dateCreation ? new Date(notification.dateCreation).toLocaleString('fr-FR') : ''}
+                </div>
+            `;
+            notificationsList.insertBefore(notificationDiv, notificationsList.firstChild);
+        }
+        
+        // Initialisation
+        addLog('🚀 Page de test SignalR chargée', 'success');
+        addLog('📝 Instructions:', 'info');
+        addLog('1. Cliquez sur "Obtenir le Token JWT" pour vous authentifier', 'info');
+        addLog('2. Cliquez sur "Se connecter à SignalR" pour établir la connexion WebSocket', 'info');
+        addLog('3. Envoyez une notification pour tester la réception en temps réel', 'info');
+    </script>
+</body>
+</html>
+
+

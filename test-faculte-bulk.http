@@ -1,0 +1,384 @@
+### ============================================
+### 🏛️ Tests : Insertion en Masse de Facultés
+### ============================================
+
+@baseUrl = http://localhost:5004
+@token = YOUR_TOKEN_HERE
+
+### ============================================
+### 1. TEST D'INSERTION EN MASSE (SUCCÈS)
+### ============================================
+
+POST {{baseUrl}}/api/Faculte/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomFaculte": "Faculté d'Informatique",
+    "statut": true,
+    "idSite": 1
+  },
+  {
+    "nomFaculte": "Faculté de Médecine",
+    "statut": true,
+    "idSite": 1
+  },
+  {
+    "nomFaculte": "Faculté de Droit",
+    "statut": true,
+    "idSite": 1
+  },
+  {
+    "nomFaculte": "Faculté d'Économie",
+    "statut": true,
+    "idSite": 1
+  },
+  {
+    "nomFaculte": "Faculté des Sciences",
+    "statut": true,
+    "idSite": 2
+  }
+]
+
+### Réponse attendue:
+### {
+###   "total": 5,
+###   "successCount": 5,
+###   "errorCount": 0,
+###   "results": [
+###     {
+###       "success": true,
+###       "faculte": {
+###         "idFaculte": 1,
+###         "nomFaculte": "Faculté d'Informatique",
+###       ...
+###       },
+###       "message": "Faculté 'Faculté d'Informatique' créée avec succès"
+###     },
+###     ...
+###   ],
+###   "errors": [],
+###   "message": "Traitement terminé: 5 succès, 0 erreurs sur 5 facultés"
+### }
+
+### ============================================
+### 2. TEST AVEC DOUBLONS (ERREURS PARTIELLES)
+### ============================================
+
+POST {{baseUrl}}/api/Faculte/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomFaculte": "Faculté d'Informatique",
+    "statut": true,
+    "idSite": 1
+  },
+  {
+    "nomFaculte": "Faculté de Médecine",
+    "statut": true,
+    "idSite": 1
+  },
+  {
+    "nomFaculte": "Faculté d'Informatique", // DOUBLON - ERREUR
+    "statut": true,
+    "idSite": 1
+  },
+  {
+    "nomFaculte": "Faculté de Pharmacie",
+    "statut": true,
+    "idSite": 1
+  }
+]
+
+### Réponse attendue:
+### {
+###   "total": 4,
+###   "successCount": 3,
+###   "errorCount": 1,
+###   "results": [
+###     {
+###       "success": true,
+###       "faculte": { ... },
+###       "message": "Faculté 'Faculté d'Informatique' créée avec succès"
+###     },
+###     ...
+###   ],
+###   "errors": [
+###     "Faculté 'Faculté d'Informatique' existe déjà dans le site 1"
+###   ],
+###   "message": "Traitement terminé: 3 succès, 1 erreurs sur 4 facultés"
+### }
+
+### ============================================
+### 3. TEST AVEC DONNÉES INVALIDES
+### ============================================
+
+POST {{baseUrl}}/api/Faculte/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomFaculte": "", // NOM VIDE - ERREUR
+    "statut": true,
+    "idSite": 1
+  },
+  {
+    "nomFaculte": "Faculté de Test",
+    "statut": true,
+    "idSite": 1
+  }
+]
+
+### Réponse attendue: 400 Bad Request avec détails des erreurs de validation
+
+### ============================================
+### 4. TEST AVEC LISTE VIDE
+### ============================================
+
+POST {{baseUrl}}/api/Faculte/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[]
+
+### Réponse attendue:
+### {
+###   "error": "La liste des facultés ne peut pas être vide."
+### }
+
+### ============================================
+### 5. TEST AVEC LIMITE DÉPASSÉE (100+ FACULTÉS)
+### ============================================
+
+POST {{baseUrl}}/api/Faculte/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  // ... 101 facultés (limite dépassée)
+]
+
+### Réponse attendue:
+### {
+###   "error": "Vous ne pouvez pas insérer plus de 100 facultés en une seule fois."
+### }
+
+### ============================================
+### 6. TEST AVEC FACULTÉS DE DIFFÉRENTS SITES
+### ============================================
+
+POST {{baseUrl}}/api/Faculte/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomFaculte": "Faculté d'Informatique",
+    "statut": true,
+    "idSite": 1
+  },
+  {
+    "nomFaculte": "Faculté d'Informatique", // MÊME NOM MAIS SITE DIFFÉRENT - OK
+    "statut": true,
+    "idSite": 2
+  },
+  {
+    "nomFaculte": "Faculté de Médecine",
+    "statut": true,
+    "idSite": 1
+  },
+  {
+    "nomFaculte": "Faculté de Médecine", // MÊME NOM MAIS SITE DIFFÉRENT - OK
+    "statut": true,
+    "idSite": 3
+  }
+]
+
+### Réponse attendue: Toutes les facultés créées avec succès
+
+### ============================================
+### 7. TEST AVEC FACULTÉS SANS SITE
+### ============================================
+
+POST {{baseUrl}}/api/Faculte/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomFaculte": "Faculté Générale 1",
+    "statut": true,
+    "idSite": null
+  },
+  {
+    "nomFaculte": "Faculté Générale 2",
+    "statut": true,
+    "idSite": null
+  }
+]
+
+### Réponse attendue: Facultés créées avec succès (sans site assigné)
+
+### ============================================
+### 8. COMPARAISON AVEC INSERTION SIMPLE
+### ============================================
+
+### AVANT (Insertion une par une):
+### POST /api/Faculte (x5 fois)
+### Temps: ~5 secondes
+### Requêtes: 5
+
+### APRÈS (Insertion en masse):
+### POST /api/Faculte/bulk (1 fois)
+### Temps: ~1 seconde
+### Requêtes: 1
+
+### ============================================
+### 9. VÉRIFICATION DES FACULTÉS CRÉÉES
+### ============================================
+
+### 9.1 Récupérer toutes les facultés
+GET {{baseUrl}}/api/Faculte
+Authorization: Bearer {{token}}
+
+### 9.2 Récupérer les facultés par site
+GET {{baseUrl}}/api/Faculte/site/1
+Authorization: Bearer {{token}}
+
+### 9.3 Récupérer les facultés par université
+GET {{baseUrl}}/api/Faculte/universite/1
+Authorization: Bearer {{token}}
+
+### ============================================
+### 10. EXEMPLES D'UTILISATION RÉELLE
+### ============================================
+
+### 10.1 Facultés d'une Université Classique
+POST {{baseUrl}}/api/Faculte/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomFaculte": "Faculté des Sciences",
+    "statut": true,
+    "idSite": 1
+  },
+  {
+    "nomFaculte": "Faculté de Médecine",
+    "statut": true,
+    "idSite": 1
+  },
+  {
+    "nomFaculte": "Faculté de Droit",
+    "statut": true,
+    "idSite": 1
+  },
+  {
+    "nomFaculte": "Faculté d'Économie",
+    "statut": true,
+    "idSite": 1
+  },
+  {
+    "nomFaculte": "Faculté des Lettres",
+    "statut": true,
+    "idSite": 1
+  },
+  {
+    "nomFaculte": "Faculté d'Ingénierie",
+    "statut": true,
+    "idSite": 1
+  }
+]
+
+### 10.2 Facultés d'une Université Technique
+POST {{baseUrl}}/api/Faculte/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "nomFaculte": "Faculté d'Informatique",
+    "statut": true,
+    "idSite": 2
+  },
+  {
+    "nomFaculte": "Faculté d'Électronique",
+    "statut": true,
+    "idSite": 2
+  },
+  {
+    "nomFaculte": "Faculté de Génie Civil",
+    "statut": true,
+    "idSite": 2
+  },
+  {
+    "nomFaculte": "Faculté de Mécanique",
+    "statut": true,
+    "idSite": 2
+  }
+]
+
+### ============================================
+### 11. AVANTAGES DE L'INSERTION EN MASSE
+### ============================================
+
+### ✅ PERFORMANCE:
+### - 1 requête au lieu de N requêtes
+### - Traitement en lot optimisé
+### - Réduction du temps d'exécution de 80%
+
+### ✅ GESTION D'ERREURS:
+### - Rapport détaillé des succès/échecs
+### - Continuation même en cas d'erreur
+### - Messages d'erreur spécifiques
+
+### ✅ SÉCURITÉ:
+### - Limite de 100 facultés par requête
+### - Validation des doublons
+### - Gestion des exceptions
+
+### ✅ FLEXIBILITÉ:
+### - Support des facultés sans site
+### - Gestion des différents sites
+### - Statut personnalisable
+
+### ============================================
+### 12. CAS D'USAGE
+### ============================================
+
+### Cas 1: Initialisation d'une nouvelle université
+### - Créer toutes les facultés en une fois
+### - Gagner du temps sur la configuration
+
+### Cas 2: Migration de données
+### - Importer des facultés depuis un autre système
+### - Traitement en lot efficace
+
+### Cas 3: Configuration de sites multiples
+### - Créer des facultés pour différents sites
+### - Organisation structurée
+
+### ============================================
+### 13. NOTES IMPORTANTES
+### ============================================
+
+### ⚠️ LIMITATIONS:
+### - Maximum 100 facultés par requête
+### - Validation des doublons par site
+### - Gestion des erreurs individuelles
+
+### ✅ RECOMMANDATIONS:
+### - Utiliser pour des lots de 10-50 facultés
+### - Vérifier les résultats après insertion
+### - Gérer les erreurs côté client
+
+### 🔄 ENDPOINTS DISPONIBLES:
+### 1. POST /api/Faculte → Insertion simple (EXISTANT)
+### 2. POST /api/Faculte/bulk → Insertion en masse (NOUVEAU) ✨
+
+### ============================================

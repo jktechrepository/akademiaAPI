@@ -1,0 +1,26 @@
+### Test de l'endpoint GET /api/Presence/cours/{idCours}
+### Documentation: Récupère toutes les présences pour un cours donné
+
+### 1. Récupérer toutes les présences d'un cours (ID 1)
+GET https://localhost:7104/api/Presence/cours/1
+Content-Type: application/json
+
+###
+
+### 2. Récupérer toutes les présences d'un cours (ID 2)
+GET https://localhost:7104/api/Presence/cours/2
+Content-Type: application/json
+
+###
+
+### 3. Récupérer toutes les présences d'un cours (ID 3)
+GET https://localhost:7104/api/Presence/cours/3
+Content-Type: application/json
+
+###
+
+### 4. Test avec un ID de cours inexistant (ID 9999)
+GET https://localhost:7104/api/Presence/cours/9999
+Content-Type: application/json
+
+###

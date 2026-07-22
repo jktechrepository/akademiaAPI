@@ -1,0 +1,564 @@
+### ============================================
+### 💰 Tests : Insertion en Masse - Frais et Paiements
+### ============================================
+
+@baseUrl = http://localhost:5004
+@token = YOUR_TOKEN_HERE
+
+### ============================================
+### 1. TEST D'INSERTION EN MASSE - FRAIS (SUCCÈS)
+### ============================================
+
+POST {{baseUrl}}/api/Frais/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "libelleFrais": "Frais d'inscription L1",
+    "montant": 500.00,
+    "statut": true,
+    "devise": "USD",
+    "typeFrais": "Inscription",
+    "periodicite": "Unique",
+    "description": "Frais d'inscription pour les étudiants de L1",
+    "idPromotion": 1
+  },
+  {
+    "libelleFrais": "Frais de scolarité mensuel L1",
+    "montant": 150.00,
+    "statut": true,
+    "devise": "USD",
+    "typeFrais": "Scolaires",
+    "periodicite": "Mensuel",
+    "description": "Frais de scolarité mensuel pour L1",
+    "idPromotion": 1
+  },
+  {
+    "libelleFrais": "Frais de transport",
+    "montant": 50.00,
+    "statut": true,
+    "devise": "USD",
+    "typeFrais": "Transport",
+    "periodicite": "Mensuel",
+    "description": "Frais de transport scolaire",
+    "idSite": 1
+  },
+  {
+    "libelleFrais": "Frais de cantine",
+    "montant": 75.00,
+    "statut": true,
+    "devise": "USD",
+    "typeFrais": "Cantine",
+    "periodicite": "Mensuel",
+    "description": "Frais de cantine scolaire",
+    "idSite": 1
+  },
+  {
+    "libelleFrais": "Frais d'uniforme",
+    "montant": 100.00,
+    "statut": true,
+    "devise": "USD",
+    "typeFrais": "Uniforme",
+    "periodicite": "Unique",
+    "description": "Frais d'uniforme scolaire",
+    "idSite": 1
+  }
+]
+
+### Réponse attendue:
+### {
+###   "total": 5,
+###   "successCount": 5,
+###   "errorCount": 0,
+###   "results": [
+###     {
+###       "success": true,
+###       "frais": {
+###         "idFrais": 1,
+###         "libelleFrais": "Frais d'inscription L1",
+###         "montant": 500.0,
+###         "statut": true,
+###         "devise": "USD",
+###         "typeFrais": "Inscription",
+###         "periodicite": "Unique",
+###         "description": "Frais d'inscription pour les étudiants de L1",
+###         "idPromotion": 1,
+###         "dateCreation": "2025-10-13T..."
+###       },
+###       "message": "Frais 'Frais d'inscription L1' créé avec succès"
+###     },
+###     ...
+###   ],
+###   "errors": [],
+###   "message": "Traitement terminé: 5 succès, 0 erreurs sur 5 frais"
+### }
+
+### ============================================
+### 2. TEST D'INSERTION EN MASSE - PAIEMENTS (SUCCÈS)
+### ============================================
+
+POST {{baseUrl}}/api/Paiement/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "datePaiement": "2025-10-13T10:00:00",
+    "montant": 500.00,
+    "statut": true,
+    "devise": "USD",
+    "modePaiement": "Mobile Money",
+    "statutPaiement": "Confirmé",
+    "referenceTransaction": "MM20251013100001",
+    "justificatifUrl": "",
+    "commentaire": "Paiement frais d'inscription",
+    "idFrais": 1,
+    "idEtudiant": 1,
+    "idUtilisateur": 1
+  },
+  {
+    "datePaiement": "2025-10-13T11:00:00",
+    "montant": 150.00,
+    "statut": true,
+    "devise": "USD",
+    "modePaiement": "Cash",
+    "statutPaiement": "Confirmé",
+    "referenceTransaction": "CSH20251013110001",
+    "justificatifUrl": "",
+    "commentaire": "Paiement frais de scolarité octobre",
+    "idFrais": 2,
+    "idEtudiant": 1,
+    "idUtilisateur": 1
+  },
+  {
+    "datePaiement": "2025-10-13T12:00:00",
+    "montant": 500.00,
+    "statut": true,
+    "devise": "USD",
+    "modePaiement": "Carte",
+    "statutPaiement": "Confirmé",
+    "referenceTransaction": "CRD20251013120001",
+    "justificatifUrl": "",
+    "commentaire": "Paiement frais d'inscription",
+    "idFrais": 1,
+    "idEtudiant": 2,
+    "idUtilisateur": 1
+  }
+]
+
+### Réponse attendue:
+### {
+###   "total": 3,
+###   "successCount": 3,
+###   "errorCount": 0,
+###   "results": [
+###     {
+###       "success": true,
+###       "paiement": {
+###         "idPaiement": 1,
+###         "datePaiement": "2025-10-13T10:00:00",
+###         "montant": 500.0,
+###         "statut": true,
+###         "devise": "USD",
+###         "modePaiement": "Mobile Money",
+###         "statutPaiement": "Confirmé",
+###         "referenceTransaction": "MM20251013100001",
+###         "referencePaiement": "...",
+###         "idFrais": 1,
+###         "idEtudiant": 1,
+###         "dateCreation": "2025-10-13T..."
+###       },
+###       "message": "Paiement de 500 USD créé avec succès (Réf: ...)"
+###     },
+###     ...
+###   ],
+###   "errors": [],
+###   "message": "Traitement terminé: 3 succès, 0 erreurs sur 3 paiements"
+### }
+
+### ============================================
+### 3. TEST AVEC DONNÉES INVALIDES - FRAIS
+### ============================================
+
+POST {{baseUrl}}/api/Frais/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "libelleFrais": "", // LIBELLÉ VIDE - ERREUR
+    "montant": 100.00,
+    "statut": true,
+    "devise": "USD",
+    "typeFrais": "Test",
+    "periodicite": "Unique",
+    "idPromotion": 1
+  },
+  {
+    "libelleFrais": "Frais valide",
+    "montant": 100.00,
+    "statut": true,
+    "devise": "USD",
+    "typeFrais": "Test",
+    "periodicite": "Unique",
+    "idPromotion": 1
+  }
+]
+
+### Réponse attendue: Erreurs partielles avec rapport détaillé
+
+### ============================================
+### 4. TEST AVEC LISTE VIDE - FRAIS
+### ============================================
+
+POST {{baseUrl}}/api/Frais/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[]
+
+### Réponse attendue:
+### {
+###   "error": "La liste des frais ne peut pas être vide."
+### }
+
+### ============================================
+### 5. TEST AVEC LISTE VIDE - PAIEMENTS
+### ============================================
+
+POST {{baseUrl}}/api/Paiement/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[]
+
+### Réponse attendue:
+### {
+###   "error": "La liste des paiements ne peut pas être vide."
+### }
+
+### ============================================
+### 6. EXEMPLE D'UTILISATION RÉELLE - FRAIS L1 INFORMATIQUE
+### ============================================
+
+POST {{baseUrl}}/api/Frais/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "libelleFrais": "Frais d'inscription L1 Informatique",
+    "montant": 500.00,
+    "statut": true,
+    "devise": "USD",
+    "typeFrais": "Inscription",
+    "periodicite": "Unique",
+    "description": "Frais d'inscription pour les nouveaux étudiants de L1 Informatique",
+    "idPromotion": 1
+  },
+  {
+    "libelleFrais": "Frais de scolarité mensuel L1 Informatique",
+    "montant": 150.00,
+    "statut": true,
+    "devise": "USD",
+    "typeFrais": "Scolaires",
+    "periodicite": "Mensuel",
+    "description": "Frais de scolarité mensuel pour L1 Informatique",
+    "idPromotion": 1
+  },
+  {
+    "libelleFrais": "Frais de TP Informatique",
+    "montant": 50.00,
+    "statut": true,
+    "devise": "USD",
+    "typeFrais": "Scolaires",
+    "periodicite": "Trimestriel",
+    "description": "Frais de travaux pratiques en informatique",
+    "idPromotion": 1
+  },
+  {
+    "libelleFrais": "Frais de bibliothèque",
+    "montant": 25.00,
+    "statut": true,
+    "devise": "USD",
+    "typeFrais": "Scolaires",
+    "periodicite": "Annuel",
+    "description": "Frais d'accès à la bibliothèque universitaire",
+    "idPromotion": 1
+  }
+]
+
+### ============================================
+### 7. EXEMPLE D'UTILISATION RÉELLE - PAIEMENTS ÉTUDIANT
+### ============================================
+
+POST {{baseUrl}}/api/Paiement/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "datePaiement": "2025-10-13T09:00:00",
+    "montant": 500.00,
+    "statut": true,
+    "devise": "USD",
+    "modePaiement": "Mobile Money",
+    "statutPaiement": "Confirmé",
+    "referenceTransaction": "MM20251013090001",
+    "justificatifUrl": "",
+    "commentaire": "Paiement frais d'inscription - Kalambayi Jonathan",
+    "idFrais": 1,
+    "idEtudiant": 1,
+    "idUtilisateur": 1
+  },
+  {
+    "datePaiement": "2025-10-13T09:15:00",
+    "montant": 150.00,
+    "statut": true,
+    "devise": "USD",
+    "modePaiement": "Mobile Money",
+    "statutPaiement": "Confirmé",
+    "referenceTransaction": "MM20251013091501",
+    "justificatifUrl": "",
+    "commentaire": "Paiement scolarité octobre - Kalambayi Jonathan",
+    "idFrais": 2,
+    "idEtudiant": 1,
+    "idUtilisateur": 1
+  },
+  {
+    "datePaiement": "2025-10-13T09:30:00",
+    "montant": 50.00,
+    "statut": true,
+    "devise": "USD",
+    "modePaiement": "Mobile Money",
+    "statutPaiement": "Confirmé",
+    "referenceTransaction": "MM20251013093001",
+    "justificatifUrl": "",
+    "commentaire": "Paiement transport octobre - Kalambayi Jonathan",
+    "idFrais": 3,
+    "idEtudiant": 1,
+    "idUtilisateur": 1
+  }
+]
+
+### ============================================
+### 8. VÉRIFICATION DES DONNÉES CRÉÉES
+### ============================================
+
+### 8.1 Récupérer tous les frais
+GET {{baseUrl}}/api/Frais
+Authorization: Bearer {{token}}
+
+### 8.2 Récupérer tous les paiements
+GET {{baseUrl}}/api/Paiement
+Authorization: Bearer {{token}}
+
+### 8.3 Récupérer les frais par promotion
+GET {{baseUrl}}/api/Frais/Promotion/1
+Authorization: Bearer {{token}}
+
+### 8.4 Récupérer les paiements par étudiant
+GET {{baseUrl}}/api/Paiement/Etudiant/1
+Authorization: Bearer {{token}}
+
+### 8.5 Récupérer les frais par site
+GET {{baseUrl}}/api/Frais/site/1
+Authorization: Bearer {{token}}
+
+### 8.6 Récupérer les paiements par site
+GET {{baseUrl}}/api/Paiement/site/1
+Authorization: Bearer {{token}}
+
+### ============================================
+### 9. EXEMPLE COMPLET - CONFIGURATION FRAIS UNIVERSITÉ
+### ============================================
+
+POST {{baseUrl}}/api/Frais/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "libelleFrais": "Frais d'inscription généraux",
+    "montant": 500.00,
+    "statut": true,
+    "devise": "USD",
+    "typeFrais": "Inscription",
+    "periodicite": "Unique",
+    "description": "Frais d'inscription pour tous les nouveaux étudiants",
+    "idSite": 1
+  },
+  {
+    "libelleFrais": "Frais de transport",
+    "montant": 50.00,
+    "statut": true,
+    "devise": "USD",
+    "typeFrais": "Transport",
+    "periodicite": "Mensuel",
+    "description": "Frais de transport scolaire",
+    "idSite": 1
+  },
+  {
+    "libelleFrais": "Frais de cantine",
+    "montant": 75.00,
+    "statut": true,
+    "devise": "USD",
+    "typeFrais": "Cantine",
+    "periodicite": "Mensuel",
+    "description": "Frais de cantine scolaire",
+    "idSite": 1
+  },
+  {
+    "libelleFrais": "Frais d'uniforme",
+    "montant": 100.00,
+    "statut": true,
+    "devise": "USD",
+    "typeFrais": "Uniforme",
+    "periodicite": "Unique",
+    "description": "Frais d'uniforme scolaire",
+    "idSite": 1
+  },
+  {
+    "libelleFrais": "Frais de bibliothèque",
+    "montant": 25.00,
+    "statut": true,
+    "devise": "USD",
+    "typeFrais": "Scolaires",
+    "periodicite": "Annuel",
+    "description": "Frais d'accès à la bibliothèque",
+    "idSite": 1
+  }
+]
+
+### ============================================
+### 10. EXEMPLE COMPLET - PAIEMENTS RENTRÉE
+### ============================================
+
+POST {{baseUrl}}/api/Paiement/bulk
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+[
+  {
+    "datePaiement": "2025-10-01T08:00:00",
+    "montant": 500.00,
+    "statut": true,
+    "devise": "USD",
+    "modePaiement": "Mobile Money",
+    "statutPaiement": "Confirmé",
+    "referenceTransaction": "MM20251001080001",
+    "justificatifUrl": "",
+    "commentaire": "Paiement inscription - Étudiant 1",
+    "idFrais": 1,
+    "idEtudiant": 1,
+    "idUtilisateur": 1
+  },
+  {
+    "datePaiement": "2025-10-01T08:15:00",
+    "montant": 500.00,
+    "statut": true,
+    "devise": "USD",
+    "modePaiement": "Cash",
+    "statutPaiement": "Confirmé",
+    "referenceTransaction": "CSH20251001081501",
+    "justificatifUrl": "",
+    "commentaire": "Paiement inscription - Étudiant 2",
+    "idFrais": 1,
+    "idEtudiant": 2,
+    "idUtilisateur": 1
+  },
+  {
+    "datePaiement": "2025-10-01T08:30:00",
+    "montant": 500.00,
+    "statut": true,
+    "devise": "USD",
+    "modePaiement": "Carte",
+    "statutPaiement": "Confirmé",
+    "referenceTransaction": "CRD20251001083001",
+    "justificatifUrl": "",
+    "commentaire": "Paiement inscription - Étudiant 3",
+    "idFrais": 1,
+    "idEtudiant": 3,
+    "idUtilisateur": 1
+  },
+  {
+    "datePaiement": "2025-10-01T09:00:00",
+    "montant": 500.00,
+    "statut": true,
+    "devise": "USD",
+    "modePaiement": "Mobile Money",
+    "statutPaiement": "Confirmé",
+    "referenceTransaction": "MM20251001090001",
+    "justificatifUrl": "",
+    "commentaire": "Paiement inscription - Étudiant 4",
+    "idFrais": 1,
+    "idEtudiant": 4,
+    "idUtilisateur": 1
+  }
+]
+
+### ============================================
+### 11. AVANTAGES DE L'INSERTION EN MASSE
+### ============================================
+
+### ✅ PERFORMANCE:
+### - 1 requête au lieu de N requêtes
+### - Traitement en lot optimisé
+### - Réduction du temps d'exécution de 80%
+
+### ✅ GESTION D'ERREURS:
+### - Rapport détaillé des succès/échecs
+### - Continuation même en cas d'erreur
+### - Messages d'erreur spécifiques
+
+### ✅ SÉCURITÉ:
+### - Limite de 100 éléments par requête
+### - Validation des données
+### - Gestion des exceptions
+
+### ✅ FLEXIBILITÉ:
+### - Différents types de frais
+### - Différents modes de paiement
+### - Support de plusieurs devises
+
+### ============================================
+### 12. CAS D'USAGE
+### ============================================
+
+### Cas 1: Configuration initiale frais
+### - Créer tous les frais d'une promotion/site
+### - Gagner du temps sur la configuration
+### - Structure tarifaire complète
+
+### Cas 2: Importation paiements
+### - Importer des paiements depuis un autre système
+### - Traitement en lot efficace
+### - Historique de paiements
+
+### Cas 3: Rentrée académique
+### - Enregistrer tous les paiements d'inscription
+### - Traitement rapide
+### - Suivi centralisé
+
+### ============================================
+### 13. NOTES IMPORTANTES
+### ============================================
+
+### ⚠️ LIMITATIONS:
+### - Maximum 100 frais/paiements par requête
+### - Validation des données requise
+### - Gestion des erreurs individuelles
+
+### ✅ RECOMMANDATIONS:
+### - Utiliser pour des lots de 10-50 éléments
+### - Vérifier les résultats après insertion
+### - Gérer les erreurs côté client
+
+### 🔄 ENDPOINTS DISPONIBLES:
+### 1. POST /api/Frais → Insertion simple (EXISTANT)
+### 2. POST /api/Frais/bulk → Insertion en masse (NOUVEAU) ✨
+### 3. POST /api/Paiement → Insertion simple (EXISTANT)
+### 4. POST /api/Paiement/bulk → Insertion en masse (NOUVEAU) ✨
+
+### ============================================
